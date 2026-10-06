@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Newshadow · 同一台设备，另一套运行视图</title>
-  <meta name="description" content="Newshadow 是仍在开发中的免 root Android 应用多实例兼容框架：同一个应用可以运行多个分身，每个分身看到属于自己的运行视图。">
+  <title>Newshadow · 正在维护中的 Android 多实例 SDK</title>
+  <meta name="description" content="Newshadow 目前正在维护中。了解 Android 应用多实例运行视图、ShadowSpace SDK 的宿主接入、在线激活、分身管理与日志诊断接口。">
   <meta name="theme-color" content="#f2f3f0">
   <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261006-sdk">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -30,11 +31,12 @@
         <ol>
           <li><a href="#what"><span class="toc-no">01</span><span class="toc-label">是什么</span></a></li>
           <li><a href="#layers"><span class="toc-no">02</span><span class="toc-label">三层</span></a></li>
-          <li><a href="#status"><span class="toc-no">03</span><span class="toc-label">状态</span></a></li>
+          <li><a href="#api"><span class="toc-no">03</span><span class="toc-label">SDK 接口</span></a></li>
+          <li><a href="#status"><span class="toc-no">04</span><span class="toc-label">维护状态</span></a></li>
         </ol>
       </nav>
 
-      <a class="state" href="#status"><span class="state-dot" aria-hidden="true"></span><span class="state-text">开发中</span></a>
+      <a class="state" href="#status"><span class="state-dot" aria-hidden="true"></span><span class="state-text">维护中</span></a>
     </div>
   </header>
 
@@ -44,7 +46,7 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="wrap">
         <p class="meta-line rise" style="--d:.05s">
-          <span>Newshadow</span><span>Android 应用多实例</span><span>免 root</span><span>开发中</span>
+          <span>Newshadow</span><span>Android 应用多实例</span><span>免 root</span><span>持续维护</span>
         </p>
 
         <h1 class="title" id="hero-title">
@@ -57,10 +59,15 @@
           <div class="hero-copy">
             <p class="lede rise" style="--d:.65s">Newshadow 让同一个 Android 应用在同一台设备上运行多个分身，<strong>免 root</strong>。每个分身都会看到<strong>属于自己的一套运行视图</strong>。</p>
             <div class="actions rise" style="--d:.8s">
-              <a class="btn btn-solid" href="#layers">看它如何工作</a>
-              <a class="btn btn-line" href="#status">了解进度</a>
+              <a class="btn btn-solid" href="#api">查看 SDK 接口</a>
+              <a class="btn btn-line btn-external" href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer">宿主接入示例</a>
             </div>
           </div>
+        </div>
+        <div class="maintenance-note rise" style="--d:.9s">
+          <span class="note-mark" aria-hidden="true"></span>
+          <p><strong>目前正在维护中</strong><span>持续完善应用兼容性、运行稳定性与宿主接入体验。</span></p>
+          <a href="#status">了解维护方向 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
 
@@ -394,20 +401,260 @@
       </div>
     </section>
 
-    <!-- ============ 03 状态 ============ -->
-    <section class="sec sec-ink" id="status" aria-labelledby="h-status">
+    <!-- ============ 03 SDK 接口 ============ -->
+    <section class="sec api-section" id="api" aria-labelledby="h-api">
       <div class="wrap">
         <div class="sec-top reveal">
           <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">03</span></p>
-          <p class="sec-kicker">状态</p>
+          <p class="sec-kicker">宿主接入 / SDK API</p>
+        </div>
+        <h2 class="sec-title reveal" id="h-api">给宿主一个清晰的入口。</h2>
+        <p class="api-intro reveal"><code>shadow.space.ShadowSpace</code> 是分身运行时的稳定公开门面，
+          负责宿主接入、在线激活、分身管理与日志诊断。接入代码使用它和 <code>shadow.space.api.*</code> 的公开类型。</p>
+
+        <div class="integration reveal">
+          <div class="integration-copy">
+            <p class="api-eyebrow">从 Application 开始</p>
+            <h3>先接入，<br>再管理分身。</h3>
+            <ol class="integration-steps">
+              <li><span>01</span><div><strong>接入生命周期</strong><p>在 Application 中连接 attachBaseContext 与 onCreate，并在清单指定该 Application。</p></div></li>
+              <li><span>02</span><div><strong>确认真实授权</strong><p>在宿主主进程在线激活，读取实际授权结果。</p></div></li>
+              <li><span>03</span><div><strong>登记与启动</strong><p>使用 createClone 创建登记，再由 launchClone 提交启动请求。</p></div></li>
+            </ol>
+            <a class="text-link" href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer">查看完整 Host 接入示例 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="code-panel">
+            <div class="code-top"><span>HostApp.java</span><button type="button" class="copy-code" data-copy-code="host-code">复制代码</button></div>
+            <pre tabindex="0" aria-label="Application 接入 Java 示例"><code id="host-code">import android.app.Application;
+import android.content.Context;
+import shadow.space.ShadowSpace;
+
+public final class HostApp extends Application {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        ShadowSpace.attachBaseContext(base);
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ShadowSpace.onCreate();
+    }
+}</code></pre>
+            <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite">使用 SDK 公开入口接入每个进程。</p>
+          </div>
+        </div>
+
+        <div class="api-toolbar">
+          <div><h3>接口速览</h3><p>按用途阅读，或直接查找方法。</p></div>
+          <div class="api-search-box">
+            <label class="sr-only" for="api-search">搜索 SDK 接口</label>
+            <input id="api-search" type="search" placeholder="搜索接口名称或用途" autocomplete="off" spellcheck="false" aria-describedby="api-count">
+            <button class="api-clear" type="button" hidden>清除</button>
+          </div>
+        </div>
+        <p class="api-count" id="api-count" role="status" aria-live="polite">25 个接口入口 · 展开查看签名与调用条件</p>
+        <div class="api-grid">
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>01</span><div><h3>宿主接入</h3><p>每个进程都接上同一套生命周期。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>attachBaseContext()</code></h4>
+                <p>在 Application.attachBaseContext 中接入运行时，可使用默认宿主包名或自定义公开配置。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void attachBaseContext(Context base)
+void attachBaseContext(Context base, ClientConfig config)</code></pre><p>先调用 super.attachBaseContext(base)，再调用 SDK。所有宿主、SERVER 和分身进程都需要接入。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>onCreate()</code></h4>
+                <p>在 Application.onCreate 中衔接 SDK 生命周期。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void onCreate()</code></pre><p>先执行 super.onCreate()。它与 attachBaseContext 配套使用。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>isInitialized()</code></h4>
+                <p>查询当前物理进程是否已完成运行时初始化。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean isInitialized()</code></pre><p>初始化状态不等于某个目标应用已经完成启动。</p></div></details>
+              </li>
+            </ul>
+          </article>
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>02</span><div><h3>在线激活</h3><p>读取真实授权状态，异步完成激活。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>activate()</code></h4>
+                <p>宿主 MAIN 发起异步在线激活；卡密由接入方提供。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void activate(byte[] cardBytes, ActivationCallback callback)</code></pre><p>回调在后台线程执行，更新界面要切回 UI 线程。调用方保留输入字节数组的所有权。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getActivationStatus()</code></h4>
+                <p>读取本地 SERVER 已提交的授权状态快照。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>ActivationStatus getActivationStatus()</code></pre><p>仅宿主 MAIN 调用。状态包括 UNACTIVATED、VERIFYING、ACTIVE、RENEWING 与 BLOCKED。</p></div></details>
+              </li>
+            </ul>
+          </article>
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>03</span><div><h3>分身管理</h3><p>以包名和虚拟 userId 管理实例。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>createClone()</code></h4>
+                <p>为应用创建分身登记，返回其标识信息。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>CloneInfo createClone(String packageName)
+CloneInfo createClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。省略 userId 时使用 DEFAULT_USER_ID = 0；创建登记和启动应用是两步。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getClones()</code></h4>
+                <p>读取已有分身登记列表。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>List&lt;CloneInfo&gt; getClones()</code></pre><p>仅宿主 MAIN 调用。列表描述登记状态；待退出的删除请求仍可能暂时出现在列表中。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getRunningCloneProcesses()</code></h4>
+                <p>读取运行中分身进程的快照。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>List&lt;CloneProcess&gt; getRunningCloneProcesses()</code></pre><p>仅宿主 MAIN 调用。进程存在不代表目标 Application 已经就绪。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>launchClone()</code></h4>
+                <p>请求启动分身的入口 Activity。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean launchClone(String packageName)
+boolean launchClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。返回 true 只表示请求已提交，实际运行情况需要另外确认。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>stopClone()</code></h4>
+                <p>请求停止指定分身，保留登记与实例数据。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void stopClone(String packageName)
+void stopClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。请求提交后应通过实际状态确认进程退出。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>deleteClone()</code></h4>
+                <p>请求停止并删除分身登记，保留隔离数据目录。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void deleteClone(String packageName)
+void deleteClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。进程退出可能导致登记延迟移除；这是删除登记接口，不是清除全部数据接口。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>requestVirtualUidRemap()</code></h4>
+                <p>为历史分身补充分配虚拟 UID，或处理预留冲突。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean requestVirtualUidRemap(String packageName)
+boolean requestVirtualUidRemap(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用；必要时等待实例完整退出。虚拟 UID 不等于独立的 Linux 安全域。</p></div></details>
+              </li>
+            </ul>
+          </article>
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>04</span><div><h3>运行诊断</h3><p>查看快照，并按预算开启诊断。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>getDiagnostics()</code></h4>
+                <p>获取当前进程的 Hook、Binder、seccomp 和 ROM 只读诊断快照。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>RuntimeDiagnostics getDiagnostics()</code></pre><p>用于定位运行时状态，不能单独证明目标应用已就绪或某台设备完全兼容。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>setLogging()</code></h4>
+                <p>控制普通文件诊断日志与 logcat 输出，默认关闭。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void setLogging(boolean fileEnabled, boolean logcatEnabled)</code></pre><p>独立的信号、Java 异常和退出证据继续保留。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getDiagnosticContext()</code></h4>
+                <p>获取诊断请求所需的构建、会话和物理进程上下文。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>DiagnosticOptions.Context getDiagnosticContext()</code></pre><p>用于创建与当前运行关联的 DiagnosticOptions。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>configureDiagnostics()</code></h4>
+                <p>按类别、持续时间和字节预算启用受限诊断。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void configureDiagnostics(DiagnosticOptions options)</code></pre><p>请求绑定当前构建、会话及进程寿命；最长 15 分钟，最大预算 32 MiB。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>stopDiagnostics()</code></h4>
+                <p>停止当前普通诊断请求。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void stopDiagnostics()</code></pre><p>停止诊断不会清除旧故障证据，也不改变业务授权。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>setDiagnosticsEnabled()</code></h4>
+                <p>保留兼容诊断开关。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void setDiagnosticsEnabled(boolean enabled)</code></pre><p>详细诊断输出还需要有效的、受预算约束的 DiagnosticOptions。</p></div></details>
+              </li>
+            </ul>
+          </article>
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>05</span><div><h3>日志支持</h3><p>离线导出证据，显式提交支持日志。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>getLogDirectory()</code></h4>
+                <p>获取当前物理进程的私有日志证据目录。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>File getLogDirectory()</code></pre><p>它是进程级证据路径；宿主接入应通过 SDK 公开入口管理导出和提交。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>exportLogs()</code></h4>
+                <p>离线导出加密日志证据包，不需要网络或业务授权。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>File exportLogs(File destination) throws IOException
+File exportLogs(File destination, LogExportOptions options) throws IOException</code></pre><p>仅已初始化的宿主 MAIN 调用，必须安排在后台线程。源日志与已有目标文件不会被覆盖。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>uploadLogs()</code></h4>
+                <p>异步导出并向配置的支持端提交日志证据。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>LogUploadTask uploadLogs(LogUploadCallback callback)
+LogUploadTask uploadLogs(LogUploadOptions options, LogUploadCallback callback)</code></pre><p>仅已初始化的宿主 MAIN 调用；回调在后台线程。可通过任务 cancel() 取消、isDone() 查询完成，源日志保留。</p></div></details>
+              </li>
+            </ul>
+          </article>
+          <article class="api-group" data-api-group>
+            <header class="api-group-top"><span>06</span><div><h3>接入配置</h3><p>通过公开 ClientConfig 定制宿主。</p></div></header>
+            <ul>
+              <li class="api-method" data-api-entry>
+                <h4><code>getHostPackageName()</code></h4>
+                <p>提供宿主的实际包名。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>String ClientConfig.getHostPackageName()</code></pre><p>推荐使用首次 attach 的物理 ApplicationInfo；公开 ClientConfig 可以用 lambda 实现。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getBinderSchemaMode()</code></h4>
+                <p>显式选择 Binder 兼容配置，默认 STRICT。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>BinderSchemaMode ClientConfig.getBinderSchemaMode()</code></pre><p>演示 Host 使用 COMPATIBILITY；选择应基于实际测试，不能外推所有系统和应用。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>getGuestNativePatch()</code></h4>
+                <p>为新启动的普通分身选择可选的受信任 Native 补丁。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>NativePatch ClientConfig.getGuestNativePatch()</code></pre><p>默认返回 null。Host MAIN / SERVER、isolated 和 exec 不加载；选择改变不会热替换已运行进程。</p></div></details>
+              </li>
+              <li class="api-method" data-api-entry>
+                <h4><code>isDisableFlagSecure()</code></h4>
+                <p>为特定标准窗口请求提供可选配置，默认关闭。</p>
+                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean ClientConfig.isDisableFlagSecure()</code></pre><p>不能将该选项理解为所有窗口或受保护内容的通用截图支持。</p></div></details>
+              </li>
+            </ul>
+          </article>
+        </div>
+        <p class="api-empty" hidden>没有找到匹配的接口。试试“分身”“日志”或“激活”。</p>
+        <div class="api-boundaries">
+          <div><span>01</span><h3>MAIN 是进程角色</h3><p>宿主 MAIN 主进程与 Android UI 主线程是两回事。分身管理、激活与日志导出／上传在 MAIN 调用；耗时任务安排在后台。</p></div>
+          <div><span>02</span><h3>提交之后，仍需确认</h3><p>启动返回 true 只说明请求已提交。进程列表和诊断快照，也不代表目标 Application 已经就绪。</p></div>
+          <div><span>03</span><h3>数据与登记分开管理</h3><p>停止保留登记；删除移除登记但保留隔离数据。当前门面没有清除全部实例数据的公开接口。</p></div>
+        </div>
+        <details class="api-legacy">
+          <summary>已有项目升级时，哪些兼容接口不再推荐？</summary>
+          <p>新接入使用 <code>shadow.space.api.ClientConfig</code>。<code>setGuestReadyCallback()</code> 的跨进程就绪通知尚未实现，非空注册会明确失败；<code>requestAndroidIdMigration()</code> 已停用并返回 false。不要将这些兼容入口作为新能力接入。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 04 状态 ============ -->
+    <section class="sec sec-ink" id="status" aria-labelledby="h-status">
+      <div class="wrap">
+        <div class="sec-top reveal">
+          <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">04</span></p>
+          <p class="sec-kicker">持续维护</p>
         </div>
         <h2 class="statement reveal" id="h-status">
           <span class="st-line">Newshadow</span>
-          <span class="st-line st-line-2"><span class="t-real">还在开发中。</span><span class="t-ghost" aria-hidden="true">还在开发中。</span></span>
+          <span class="st-line st-line-2"><span class="t-real">目前正在维护中。</span><span class="t-ghost" aria-hidden="true">目前正在维护中。</span></span>
         </h2>
 
+        <div class="status-copy reveal">
+          <p>Newshadow 持续维护中，重点放在应用兼容性、运行稳定性、宿主接入与故障诊断。
+            设备、系统与应用版本的兼容情况需要实际验证。</p>
+          <div class="status-links">
+            <a href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer"><span>接入示例</span><strong>Newshadow Host <span aria-hidden="true">↗</span></strong><p>Java 宿主源码与接入说明，SDK AAR 需自行提供。</p></a>
+            <a href="https://github.com/YG917/MyVirtualApp" target="_blank" rel="noopener noreferrer"><span>网站源码</span><strong>MyVirtualApp <span aria-hidden="true">↗</span></strong><p>这个介绍页的静态源码，持续与公开接口说明同步。</p></a>
+          </div>
+        </div>
         <p class="back-links reveal">
-          <a href="#layers">再看一遍三层</a>
+          <a href="#api">查阅 SDK 接口</a>
           <a href="#top">回到顶部</a>
         </p>
       </div>
@@ -427,6 +674,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="assets/js/main.js?v=20261006-sdk" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

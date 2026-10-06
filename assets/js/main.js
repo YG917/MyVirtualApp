@@ -179,6 +179,50 @@
     else requestUpdate();
   });
 
+  /* ---------- 公开接口查找 ---------- */
+  var apiSearch = document.getElementById('api-search');
+  var apiEntries = toArray(document.querySelectorAll('[data-api-entry]'));
+  var apiGroups = toArray(document.querySelectorAll('[data-api-group]'));
+  var apiCount = document.getElementById('api-count');
+  var apiClear = document.querySelector('.api-clear');
+  var apiEmpty = document.querySelector('.api-empty');
+  function filterApi() {
+    var query = apiSearch.value.trim().toLowerCase();
+    var matches = 0;
+    apiEntries.forEach(function (entry) {
+      var match = !query || entry.textContent.toLowerCase().indexOf(query) !== -1;
+      entry.hidden = !match;
+      if (match) matches++;
+    });
+    apiGroups.forEach(function (group) {
+      group.hidden = !toArray(group.querySelectorAll('[data-api-entry]')).some(function (entry) { return !entry.hidden; });
+    });
+    if (apiCount) apiCount.textContent = query ? matches + ' 个匹配接口' : apiEntries.length + ' 个接口入口 · 展开查看签名与调用条件';
+    if (apiClear) apiClear.hidden = !query;
+    if (apiEmpty) apiEmpty.hidden = matches !== 0;
+  }
+  if (apiSearch) {
+    apiSearch.addEventListener('input', filterApi);
+    if (apiClear) apiClear.addEventListener('click', function () { apiSearch.value = ''; filterApi(); apiSearch.focus(); });
+  }
+
+  /* ---------- 复制接入示例 ---------- */
+  var copyButton = document.querySelector('[data-copy-code]');
+  var copyFeedback = document.getElementById('copy-feedback');
+  if (copyButton) copyButton.addEventListener('click', function () {
+    var code = document.getElementById(copyButton.getAttribute('data-copy-code'));
+    if (!code || !navigator.clipboard || !navigator.clipboard.writeText) {
+      if (copyFeedback) copyFeedback.textContent = '当前浏览器无法直接复制，请手动选择示例代码。';
+      return;
+    }
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      copyButton.textContent = '已复制';
+      if (copyFeedback) copyFeedback.textContent = '接入示例已复制到剪贴板。';
+    }).catch(function () {
+      if (copyFeedback) copyFeedback.textContent = '复制未完成，请手动选择示例代码。';
+    });
+  });
+
   /* ---------- 年份 ---------- */
   toArray(document.querySelectorAll('[data-year]')).forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
