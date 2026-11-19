@@ -17,6 +17,32 @@
     else if (query.addListener) query.addListener(fn);
   }
 
+  /* 视图对照台：仅本页内存中的示例，不读取设备数据。无脚本也能切换图示。 */
+  var radios = toArray(document.querySelectorAll('.lab-radio'));
+  var stamp = document.getElementById('lab-stamp');
+  var count = document.getElementById('lab-count');
+  if (radios.length === 2 && stamp && count) {
+    var marks = { a: 0, b: 0 };
+    function activeSample() { return radios[0].checked ? 'a' : 'b'; }
+    function showMarks() {
+      var key = activeSample();
+      var n = marks[key];
+      var sheet = document.querySelector('.sample-' + key);
+      if (sheet) sheet.setAttribute('data-count', n);
+      count.textContent = n;
+      stamp.textContent = n === 3 ? '清空标记' : '加一枚标记';
+    }
+    radios.forEach(function (radio) { radio.addEventListener('change', showMarks); });
+    stamp.addEventListener('click', function () {
+      var key = activeSample();
+      marks[key] = (marks[key] + 1) % 4;
+      showMarks();
+    });
+    document.querySelector('.stamp-area').hidden = false;
+    document.querySelector('.stamp-hint').hidden = false;
+    showMarks();
+  }
+
   /* ---------- 顶栏与目录 ---------- */
   var topbar = document.querySelector('.topbar');
   var toc = document.getElementById('toc');
@@ -133,7 +159,6 @@
 
   /* ---------- 层间视差 ---------- */
   var depthEls = toArray(document.querySelectorAll('[data-depth]'));
-  var inkEls = toArray(document.querySelectorAll('.sec-ink, .foot'));
   var ticking = false;
 
   function resetDepth() { depthEls.forEach(function (el) { el.style.transform = ''; }); }
@@ -142,16 +167,6 @@
     var vh = window.innerHeight;
 
     if (topbar) topbar.classList.toggle('is-scrolled', window.scrollY > 4);
-
-    // 宽屏右侧目录经过深色段落时换成反白
-    if (toc) {
-      var mid = vh / 2;
-      var onInk = inkEls.some(function (el) {
-        var r = el.getBoundingClientRect();
-        return r.top <= mid && r.bottom >= mid;
-      });
-      toc.classList.toggle('on-ink', onInk);
-    }
 
     if (reducedMotion()) { resetDepth(); return; }
     depthEls.forEach(function (el) {
@@ -183,6 +198,9 @@
   var apiSearch = document.getElementById('api-search');
   var apiEntries = toArray(document.querySelectorAll('[data-api-entry]'));
   var apiGroups = toArray(document.querySelectorAll('[data-api-group]'));
+  var apiFilters = document.querySelector('.api-filters');
+  var filterButtons = apiFilters ? toArray(apiFilters.querySelectorAll('[data-api-filter]')) : [];
+  var scope = 'all';
   var apiCount = document.getElementById('api-count');
   var apiClear = document.querySelector('.api-clear');
   var apiEmpty = document.querySelector('.api-empty');
@@ -190,20 +208,30 @@
     var query = apiSearch.value.trim().toLowerCase();
     var matches = 0;
     apiEntries.forEach(function (entry) {
-      var match = !query || entry.textContent.toLowerCase().indexOf(query) !== -1;
+      var category = entry.closest('[data-api-group]').getAttribute('data-api-group');
+      var match = (scope === 'all' || scope === category) && (!query || entry.textContent.toLowerCase().indexOf(query) !== -1);
       entry.hidden = !match;
       if (match) matches++;
     });
     apiGroups.forEach(function (group) {
       group.hidden = !toArray(group.querySelectorAll('[data-api-entry]')).some(function (entry) { return !entry.hidden; });
     });
-    if (apiCount) apiCount.textContent = query ? matches + ' 个匹配接口' : apiEntries.length + ' 个接口入口 · 展开查看签名与调用条件';
+    if (apiCount) apiCount.textContent = query || scope !== 'all' ? matches + ' 个匹配接口' : apiEntries.length + ' 个接口入口 · 展开查看签名与调用条件';
     if (apiClear) apiClear.hidden = !query;
     if (apiEmpty) apiEmpty.hidden = matches !== 0;
   }
   if (apiSearch) {
     apiSearch.addEventListener('input', filterApi);
     if (apiClear) apiClear.addEventListener('click', function () { apiSearch.value = ''; filterApi(); apiSearch.focus(); });
+    filterButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        scope = button.getAttribute('data-api-filter');
+        filterButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+        filterApi();
+      });
+    });
+    if (filterButtons.length) apiFilters.hidden = false;
+    filterApi();
   }
 
   /* ---------- 复制接入示例 ---------- */
