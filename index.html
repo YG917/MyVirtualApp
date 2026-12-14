@@ -4,212 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Newshadow · Android 多实例 SDK</title>
-  <meta name="description" content="Newshadow 是 Android 多实例 SDK。同一个应用的多个分身独立保存数据，可以单独启动和停止。">
-  <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Newshadow · Android 多实例 SDK">
-  <meta property="og:description" content="一个应用，多个空间。">
-  <meta property="og:image" content="https://yg917.github.io/MyVirtualApp/assets/img/stack.webp">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://yg917.github.io/MyVirtualApp/">
+  <meta name="description" content="Newshadow 是 Android 多实例 SDK。同一个应用可以运行多个分身，各自保存数据，单独启动和停止。">
   <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261214">
-  <script src="assets/js/main.js?v=20261214" defer></script>
-  <script src="assets/js/demo.js?v=20261214" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214b">
+  <script>
+    if (['#api', '#api-directory', '#api-search', '#host-code'].includes(location.hash)) {
+      location.replace('docs.html' + location.hash);
+    }
+  </script>
 </head>
-<body id="top">
-  <a class="skip" href="#main">跳到正文</a>
-  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 5.1a1 1 0 0 1 1.5-.9L20 11.1a1 1 0 0 1 0 1.8L7.5 19.8a1 1 0 0 1-1.5-.9Z"/></symbol>
-    <symbol id="work" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 11a24 24 0 0 0 20 0m-10 2v2"/></symbol>
-    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z"/></symbol>
-    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3.2 10A9 9 0 1 1 4 16M3 4v6h6"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.7 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></symbol>
-    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path d="m4.5 12 5 5L20 6.5"/></symbol>
-    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="link" viewBox="0 0 24 24"><path d="m10.5 13.5 3-3M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></symbol>
-    <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.18.55-.39v-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.68 7.68 0 0 1 4.01 0c1.52-1.03 2.19-.82 2.19-.82.44 1.1.17 1.92.09 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.17c0 .21.15.46.55.39A8 8 0 0 0 8 0Z"/></symbol>
-  </svg>
-  <header class="topbar">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top"><img src="assets/img/favicon.svg" alt="" width="36" height="36">Newshadow</a>
-      <nav id="nav" aria-label="页面导航">
-        <a href="#top" aria-current="location">概览</a>
-        <a href="#demo">分身演示</a>
-        <a href="#layers">工作原理</a>
-        <a href="docs.html#api">接入指南</a>
-        <a href="docs.html#api-directory" id="api-directory">API 参考</a>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="./">Newshadow</a>
+      <nav aria-label="站点导航">
+        <a href="./" aria-current="page">介绍</a>
+        <a href="docs.html">接入</a>
+        <a href="docs.html#reference">API</a>
+        <a href="https://github.com/YG917/Newshadow-Host">GitHub</a>
       </nav>
-      <div class="nav-tools">
-        <button class="search-trigger js-only" type="button" aria-label="搜索文档" aria-haspopup="dialog">
-          <svg class="icon"><use href="#search"/></svg><span>搜索文档</span><kbd>/</kbd>
-        </button>
-        <a class="repo-link" href="https://github.com/YG917/Newshadow-Host" aria-label="GitHub 上的 Host 示例">
-          <svg class="icon"><use href="#github"/></svg><span>GitHub</span><svg class="icon"><use href="#up-right"/></svg>
-        </a>
-        <button class="menu-toggle js-only" type="button" aria-controls="nav" aria-label="切换导航" aria-expanded="false"><i></i><i></i></button>
-      </div>
     </div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="headline">
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <div class="product-label"><span aria-hidden="true"></span>Android<sup>™</sup> 多实例 SDK</div>
-          <h1 id="headline">一个应用，<br><span>多个空间。</span></h1>
-          <p>用 Newshadow 为同一款应用创建多个分身。<br>每个分身独立保存数据，可以单独启动和停止。</p>
-          <div class="hero-actions">
-            <a class="button primary" href="docs.html#api" id="api">快速接入 <svg class="icon"><use href="#arrow"/></svg></a>
-            <a class="button secondary" href="#demo"><svg class="icon"><use href="#play"/></svg>体验演示</a>
-          </div>
-          <ul class="specs" aria-label="宿主示例特性">
-            <li>免 Root</li><li>Java 接入</li><li>arm64-v8a</li>
-          </ul>
-        </div>
+  <main class="wrap" id="main">
+    <h1>Newshadow</h1>
+    <p class="lead">Android 多实例 SDK。</p>
 
-        <div class="sculpture">
-          <svg viewBox="0 0 660 528" class="blueprint" aria-hidden="true" fill="none">
-            <defs>
-              <pattern id="grid" width="96" height="48" patternUnits="userSpaceOnUse">
-                <path d="m0 0 96 48m0-48L0 48" stroke="#5685ff" opacity=".19" stroke-width=".8"/>
-              </pattern>
-              <radialGradient id="fade"><stop offset=".38" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect width="660" height="528" fill="url(#fade)"/></mask>
-            </defs>
-            <rect width="660" height="528" fill="url(#grid)" mask="url(#grid-mask)"/>
-            <g stroke="#6992ee" stroke-width="1" opacity=".65" stroke-dasharray="3 6">
-              <path d="M28 280 330 129l302 151-302 151zM330 15v487"/>
-              <path d="m106 120 224-111 224 111M106 400 330 512l224-112"/>
-              <path d="M106 120v280m448-280v280"/>
-            </g>
-            <g stroke="#5486ef" opacity=".7" stroke-width="1.3">
-              <path d="M101 120h10m-5-5v10m443 275h10m-5-5v10M23 280h10m-5-5v10m599-5h10m-5-5v10M147 67h8m-4-4v8m331 376h8m-4-4v8"/>
-            </g>
-          </svg>
-          <img class="stack" src="assets/img/stack.webp" width="1254" height="1254" fetchpriority="high" alt="蓝色应用图标下方悬浮着两层玻璃，分别代表两个应用分身">
-          <svg viewBox="0 0 660 528" class="leads" fill="none" aria-hidden="true">
-            <g stroke="#397afa" stroke-width="1.35"><path d="M218 288 138 248H57"/><path d="m441 374 75-37h80"/></g>
-            <g stroke="#fff" stroke-width="2.5" fill="#185aff"><circle cx="218" cy="288" r="5"/><circle cx="441" cy="374" r="5"/></g>
-          </svg>
-          <a class="tag work-tag" href="#demo" data-space="0" aria-label="体验工作空间"><svg class="icon"><use href="#work"/></svg>工作空间</a>
-          <a class="tag home-tag" href="#demo" data-space="1" aria-label="体验生活空间"><svg class="icon"><use href="#home"/></svg>生活空间</a>
-        </div>
-      </div>
-    </section>
+    <p id="what">Newshadow 可以让同一个 Android 应用在一台设备上运行多个分身。每个分身有独立的数据目录，可以单独启动、停止和删除，不需要 root。</p>
 
-    <section class="section wrap playground" id="demo" aria-labelledby="demo-title">
-      <span id="what" class="anchor"></span>
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Playground</p>
-          <h2 id="demo-title">分身演示</h2>
-        </div>
-        <span class="sim-label">本地模拟</span>
-        <button class="quiet js-only" type="button" id="reset"><svg class="icon"><use href="#refresh"/></svg>重置演示</button>
-      </div>
-      <div class="studio">
-        <div class="sim">
-          <div class="switch js-only" role="group" aria-label="切换示例分身">
-            <button type="button" data-space="0" aria-pressed="true"><svg class="icon"><use href="#work"/></svg>工作空间</button>
-            <button type="button" data-space="1" aria-pressed="false"><svg class="icon"><use href="#home"/></svg>生活空间</button>
-          </div>
-          <div class="instance">
-            <div class="app-heading">
-              <span class="app-icon"><svg class="icon"><use href="#check"/></svg></span>
-              <h3>待办清单<small id="identity">dev.example.tasks · user 0</small></h3>
-              <span class="state" id="state">运行中</span>
-            </div>
-            <div id="task-area">
-              <ul id="tasks" aria-label="待办事项"></ul>
-              <form id="new-task" class="js-only">
-                <input type="text" aria-label="新待办" maxlength="40" placeholder="添加一条待办" autocomplete="off" required>
-                <button type="submit" aria-label="添加待办"><svg class="icon"><use href="#plus"/></svg></button>
-              </form>
-              <noscript>工作和生活两个分身各有一份待办清单。</noscript>
-            </div>
-            <div id="paused" hidden>
-              <p id="paused-note"></p>
-              <label>启动场景<select id="scenario">
-                <option value="normal">正常启动</option><option value="queued">维护中</option><option value="refused">旧进程停止中</option>
-              </select></label>
-            </div>
-          </div>
-          <div class="actions js-only">
-            <button id="power" type="button" class="button small">停止分身</button>
-            <button id="remove" type="button" class="quiet">删除分身</button>
-          </div>
-        </div>
-        <div class="demo-code editor">
-          <div class="editor-top"><svg class="icon"><use href="#code"/></svg>Java<span class="file">Host.java</span>
-            <button class="copy js-only" type="button" data-copy="demo-code"><svg class="icon"><use href="#copy"/></svg>复制</button>
-          </div>
-          <pre tabindex="0" aria-label="演示对应的 Java 代码"><code id="demo-code">String pkg = "dev.example.tasks";
-int userId = 0;
+    <h2 id="features">特性</h2>
+    <ul>
+      <li>免 root，宿主以普通应用安装</li>
+      <li>以包名加编号标识分身，同一应用可创建多个</li>
+      <li>每个分身的数据分开保存，删除分身不影响原应用</li>
+      <li>启动结果区分已提交、维护中排队和被拒绝</li>
+      <li>Java API 接入，Android 9 及以上，arm64-v8a</li>
+    </ul>
 
+    <h2 id="layers">工作原理</h2>
+    <p>宿主负责进程和系统权限，SDK 在三个层面为每个分身提供独立的运行视图：</p>
+    <dl>
+      <dt>Java</dt>
+      <dd>按分身提供包信息、组件和运行环境。</dd>
+      <dt>Binder</dt>
+      <dd>宿主调用系统服务，结果按分身返回。</dd>
+      <dt>Native</dt>
+      <dd>同一应用的不同分身使用各自的数据目录。</dd>
+    </dl>
+
+    <h2 id="example">示例</h2>
+    <p><a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> 是一个完整的宿主示例，用 Java 和 Android 原生控件编写，包含应用选择、分身列表、启动、停止和删除。</p>
+
+    <pre><code>ShadowSpace.createClone("com.example.app", 1);
 LaunchDecision decision =
-    ShadowSpace.launchCloneWithDecision(pkg, userId);</code></pre>
-          <div class="response" aria-live="polite" aria-atomic="true">
-            <div><span class="console-key">模拟结果</span><output id="outcome">SUBMITTED</output></div>
-            <p id="meaning">已向系统提交启动请求。</p>
-          </div>
-          <a href="docs.html#launchCloneWithDecision" id="related">查看 API <svg class="icon"><use href="#arrow"/></svg></a>
-        </div>
-      </div>
-    </section>
+    ShadowSpace.launchCloneWithDecision("com.example.app", 1);</code></pre>
 
-    <section class="wrap architecture" id="layers" aria-labelledby="layer-title">
-      <div class="layer-intro" id="step-all">
-        <h2 id="layer-title">工作原理</h2>
-        <p>宿主管理进程和系统权限，每个分身有自己的应用视图。</p>
-      </div>
-      <div class="layers">
-        <div id="step-java">
-          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><rect x="3" y="4" width="26" height="24" rx="4"/><path d="M3 11h26M9 7.5h1m4 0h1m-2 8-4 4 4 4m6-8 4 4-4 4"/></svg>
-          <h3>应用环境 <span>Java</span></h3>
-          <p>按分身提供包信息、组件和运行环境。</p>
-        </div>
-        <div id="step-binder">
-          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><rect x="3" y="4" width="8" height="8" rx="2"/><rect x="21" y="20" width="8" height="8" rx="2"/><path d="M16 8h6q3 0 3 3v4m-18 2v4q0 3 3 3h6m-3-3 3 3-3 3M22 12l3 3 3-3"/></svg>
-          <h3>系统服务 <span>Binder</span></h3>
-          <p>宿主调用系统服务，结果按分身返回。</p>
-        </div>
-        <div id="step-native">
-          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><path d="M3 10V7q0-2 2-2h7l3 4h12q2 0 2 2v13q0 3-3 3H6q-3 0-3-3Zm0 4h26m-20 7h6"/></svg>
-          <h3>文件与进程 <span>Native</span></h3>
-          <p>同一个应用的不同分身使用各自的数据目录。</p>
-        </div>
-      </div>
-    </section>
-
+    <p>SDK 以 AAR 形式单独提供。构建方法、初始化代码和全部接口见<a href="docs.html">接入文档</a>。</p>
   </main>
 
-  <footer class="wrap footer" id="status">
-    <div>
-      <a class="brand" href="#top"><img src="assets/img/favicon.svg" width="28" height="28" alt="">Newshadow</a>
-      <a href="https://github.com/YG917/Newshadow-Host">Host 示例 <svg class="icon"><use href="#up-right"/></svg></a>
-      <a href="https://github.com/YG917/MyVirtualApp">网站源码 <svg class="icon"><use href="#up-right"/></svg></a>
-      <a href="#top">回到顶部 ↑</a>
+  <footer class="site-footer" id="status">
+    <div class="wrap">
+      <a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> ·
+      <a href="https://github.com/YG917/MyVirtualApp">网站源码</a>
+      <p>Android 是 Google LLC 的商标。</p>
     </div>
-    <small>Android 是 Google LLC 的商标。<a href="https://developer.android.com/distribute/marketing-tools/brand-guidelines#android_robot">Android 机器人</a>改编自 Google 创作及分享的作品，依据<a href="https://creativecommons.org/licenses/by/3.0/">知识共享署名 3.0 许可</a>使用。</small>
   </footer>
-
-  <dialog class="palette" id="search-dialog" aria-label="搜索文档">
-    <div class="search-line">
-      <svg class="icon"><use href="#search"/></svg>
-      <input id="global-search" aria-label="搜索全部文档" type="search" autofocus placeholder="搜索接口或接入步骤" autocomplete="off" spellcheck="false">
-      <button type="button" aria-label="关闭搜索"><svg class="icon"><use href="#close"/></svg></button>
-    </div>
-    <p id="search-status" role="status"></p>
-    <div id="results"></div>
-    <p class="search-help"><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开 <kbd>Esc</kbd> 关闭</p>
-  </dialog>
-  <div class="toast" role="status" id="notice"></div>
 </body>
 </html>
