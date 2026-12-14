@@ -1,258 +1,372 @@
-/* Newshadow 介绍页交互，无依赖。
-   没有脚本时，所有内容与图形都直接可见。 */
-(function () {
-  'use strict';
+/* All documentation stays in the HTML for direct links, screen readers and no-script use. */
+function highlightExample(node) {
+  const source = node.textContent;
+  const pattern = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:class|final|import|package|void|protected|public|static|extends|int|boolean|return|if|super|try|finally|new|byte)\b|@\w+|\b[A-Z]\w*|\b\d+\b|\b\w+(?=\()/g;
+  const fragment = document.createDocumentFragment();
+  let last = 0;
+  for (const match of source.matchAll(pattern)) {
+    const token = match[0];
+    const span = document.createElement('span');
+    span.className = 't-' + (token.startsWith('//') ? 'comment'
+      : /^["\d]/.test(token) ? 'value'
+      : /^[A-Z]/.test(token) ? 'type'
+      : source[match.index + token.length] === '(' ? 'method' : 'word');
+    span.textContent = token;
+    fragment.append(source.slice(last, match.index), span);
+    last = match.index + token.length;
+  }
+  fragment.append(source.slice(last));
+  node.replaceChildren(fragment);
+}
 
-  var root = document.documentElement;
-  root.classList.add('js');
+(() => {
+  const one = (selector, root = document) => root.querySelector(selector);
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const id = name => document.getElementById(name);
+  const html = document.documentElement;
+  const isDocs = Boolean(one('.directory'));
+  const clean = text => text.toLowerCase().replace(/\s+/g, ' ').trim();
+  const tokens = text => clean(text).split(' ').filter(Boolean);
+  const includes = (text, words) => words.every(word => text.includes(word));
+  const menu = one('.menu-toggle');
+  const nav = id('nav');
+  const navLinks = all('a[href^="#"]', nav);
+  const sections = navLinks.map(link => id(link.hash.slice(1)));
+  const bar = one('.topbar');
 
-  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var wideQuery = window.matchMedia ? window.matchMedia('(min-width: 960px)') : null;
-  function reducedMotion() { return !!(motionQuery && motionQuery.matches); }
-  function isWide() { return !wideQuery || wideQuery.matches; }
-  function toArray(list) { return Array.prototype.slice.call(list); }
-  function onChange(query, fn) {
-    if (!query) return;
-    if (query.addEventListener) query.addEventListener('change', fn);
-    else if (query.addListener) query.addListener(fn);
+  function showMenu(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => showMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) showMenu(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (!bar.contains(event.target)) showMenu(false);
+  });
+
+  let frame;
+  function syncNav() {
+    frame = null;
+    let current = 0;
+    const edge = bar.offsetHeight + Math.min(innerHeight * .25, 180);
+    sections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= edge) current = index;
+    });
+    if (scrollY > 0 && scrollY + innerHeight >= html.scrollHeight - 4) current = sections.length - 1;
+    navLinks.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function scheduleNav() {
+    if (!frame) frame = requestAnimationFrame(syncNav);
+  }
+  window.addEventListener('scroll', scheduleNav, { passive: true });
+  window.addEventListener('resize', scheduleNav);
+  window.addEventListener('resize', () => { if (innerWidth > 740) showMenu(false); });
+
+  let hideNotice;
+  function notice(text) {
+    const box = id('notice');
+    clearTimeout(hideNotice);
+    box.textContent = text;
+    box.classList.add('visible');
+    hideNotice = setTimeout(() => box.classList.remove('visible'), 2200);
   }
 
-  /* 视图对照台：仅本页内存中的示例，不读取设备数据。无脚本也能切换图示。 */
-  var radios = toArray(document.querySelectorAll('.lab-radio'));
-  var stamp = document.getElementById('lab-stamp');
-  var count = document.getElementById('lab-count');
-  if (radios.length === 2 && stamp && count) {
-    var marks = { a: 0, b: 0 };
-    function activeSample() { return radios[0].checked ? 'a' : 'b'; }
-    function showMarks() {
-      var key = activeSample();
-      var n = marks[key];
-      var sheet = document.querySelector('.sample-' + key);
-      if (sheet) sheet.setAttribute('data-count', n);
-      count.textContent = n;
-      stamp.textContent = n === 3 ? '清空标记' : '加一枚标记';
+  async function copy(text, fallback) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      if (!fallback) { notice('链接已定位到地址栏'); return; }
+      const range = document.createRange();
+      range.selectNodeContents(fallback);
+      const selected = getSelection();
+      selected.removeAllRanges();
+      selected.addRange(range);
+      let success = false;
+      try { success = document.execCommand('copy'); } catch { /* Selection remains available. */ }
+      if (!success) { notice('代码已选中'); return; }
+      selected.removeAllRanges();
     }
-    radios.forEach(function (radio) { radio.addEventListener('change', showMarks); });
-    stamp.addEventListener('click', function () {
-      var key = activeSample();
-      marks[key] = (marks[key] + 1) % 4;
-      showMarks();
-    });
-    document.querySelector('.stamp-area').hidden = false;
-    document.querySelector('.stamp-hint').hidden = false;
-    showMarks();
+    notice(fallback ? '已复制代码' : '已复制文档链接');
   }
 
-  /* ---------- 顶栏与目录 ---------- */
-  var topbar = document.querySelector('.topbar');
-  var toc = document.getElementById('toc');
-  var tocBtn = document.querySelector('.toc-btn');
+  all('code.java').forEach(highlightExample);
+  all('[data-copy]').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = id(button.dataset.copy);
+      copy(code.textContent, code);
+    });
+    button.classList.remove('js-only');
+  });
 
-  function tocOpen() { return !!tocBtn && tocBtn.getAttribute('aria-expanded') === 'true'; }
-  function setToc(open, returnFocus) {
-    if (!toc || !tocBtn) return;
-    toc.classList.toggle('is-open', open);
-    tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (!open && returnFocus) tocBtn.focus();
-  }
-  if (toc && tocBtn) {
-    tocBtn.addEventListener('click', function () { setToc(!tocOpen()); });
-    toc.addEventListener('click', function (e) { if (e.target.closest('a')) setToc(false); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && tocOpen()) setToc(false, true);
-    });
-    document.addEventListener('click', function (e) {
-      if (tocOpen() && !e.target.closest('.topbar')) setToc(false);
-    });
-    document.addEventListener('focusin', function (e) {
-      if (tocOpen() && !e.target.closest('.topbar')) setToc(false);
-    });
-  }
-
-  /* 当前章节高亮 */
-  var tocLinks = toc ? toArray(toc.querySelectorAll('a[href^="#"]')) : [];
-  if ('IntersectionObserver' in window && tocLinks.length) {
-    var watched = tocLinks.map(function (a) { return document.getElementById(a.hash.slice(1)); }).filter(Boolean);
-    var hero = document.getElementById('top');
-    if (hero) watched.push(hero);
-    var sectionObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        tocLinks.forEach(function (a) {
-          if (a.hash === '#' + entry.target.id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
+  function setupDocs() {
+    const tabs = all('[role="tab"]');
+    const panels = all('.recipe');
+    function selectStep(index) {
+      tabs.forEach((tab, i) => {
+        tab.tabIndex = i === index ? 0 : -1;
+        tab.setAttribute('aria-selected', String(i === index));
+        panels[i].hidden = i !== index;
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    watched.forEach(function (el) { sectionObserver.observe(el); });
+      scheduleNav();
+    }
+    const orientation = matchMedia('(max-width: 860px)');
+    function syncAxis() {
+      one('.steps').setAttribute('aria-orientation', orientation.matches ? 'horizontal' : 'vertical');
+    }
+    syncAxis();
+    orientation.addEventListener('change', syncAxis);
+    tabs.forEach((tab, i) => {
+      const panel = panels[i];
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      tab.addEventListener('click', () => {
+        selectStep(i);
+        history.replaceState(null, '', '#' + panel.id);
+      });
+      tab.addEventListener('keydown', event => {
+        const next = orientation.matches ? 'ArrowRight' : 'ArrowDown';
+        const prev = orientation.matches ? 'ArrowLeft' : 'ArrowUp';
+        const idx = { [next]: (i + 1) % tabs.length, [prev]: (i + tabs.length - 1) % tabs.length,
+          Home: 0, End: tabs.length - 1 }[event.key];
+        if (idx === undefined) return;
+        event.preventDefault();
+        tabs[idx].focus();
+        tabs[idx].click();
+      });
+    });
+    selectStep(0);
+
+    const buildCode = id('build-code');
+    const windows = buildCode.textContent;
+    const platforms = all('.platform button');
+    platforms.forEach((button, index) => button.addEventListener('click', () => {
+      buildCode.textContent = index === 0 ? windows : windows.replace('gradlew.bat', 'gradlew');
+      platforms.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+
+    const groups = all('.api-group');
+    const filterButtons = all('[data-filter]');
+    const methods = all('.api-item');
+    const input = id('api-search');
+    const indexText = new Map(methods.map(method =>
+      [method, clean(method.closest('.api-group').dataset.group + ' ' + method.textContent)]
+    ));
+    let filter = '';
+    function updateDirectory() {
+      const words = tokens(input.value);
+      let total = 0;
+      let shown = 0;
+      groups.forEach((group, index) => {
+        let count = 0;
+        for (const item of all('.api-item', group)) {
+          item.hidden = !includes(indexText.get(item), words);
+          if (!item.hidden) count++;
+        }
+        group.hidden = !count || Boolean(filter && filter !== group.dataset.group);
+        one('span', filterButtons[index + 1]).textContent = count;
+        total += count;
+        if (!group.hidden) shown += count;
+      });
+      one('span', filterButtons[0]).textContent = total;
+      for (const button of filterButtons) {
+        button.setAttribute('aria-pressed', String(filter === button.dataset.filter));
+      }
+      one('.no-results').hidden = shown > 0;
+      id('api-count').textContent = '显示 ' + shown + ' / ' + methods.length + ' 项';
+      scheduleNav();
+    }
+    function clearFilters() {
+      filter = '';
+      input.value = '';
+      updateDirectory();
+    }
+    input.addEventListener('input', updateDirectory);
+    one('.no-results button').addEventListener('click', () => {
+      clearFilters();
+      input.focus();
+    });
+    filterButtons.forEach(button => button.addEventListener('click', () => {
+      filter = button.dataset.filter;
+      updateDirectory();
+      if (id('api-directory').getBoundingClientRect().top < 0) id('api-directory').scrollIntoView();
+    }));
+    for (const link of all('.permalink')) {
+      link.lastChild.textContent = '复制链接';
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        history.replaceState(null, '', link.hash);
+        copy(link.href);
+      });
+    }
+    updateDirectory();
+
+    // Resolve old links as well as direct links into hidden steps and filtered results.
+    function reveal(hash, scroll) {
+      const target = id(hash.slice(1));
+      if (!target) return;
+      const step = target.closest('.recipe');
+      const details = target.closest('details');
+      if (step) selectStep(panels.indexOf(step));
+      if (details) {
+        if (details.hidden || details.closest('.api-group')?.hidden) clearFilters();
+        details.open = true;
+      }
+      if (scroll) (step ? id('api') : details || target).scrollIntoView();
+      scheduleNav();
+    }
+    window.addEventListener('hashchange', () => reveal(location.hash, true));
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey) {
+        reveal(link.hash, link.hash === location.hash);
+      }
+    });
+    return reveal;
   }
 
-  /* ---------- 图形描线与段落显现 ---------- */
-  var reveals = toArray(document.querySelectorAll('.reveal'));
-  var figs = toArray(document.querySelectorAll('.fig'));
-
-  function playFig(fig) {
-    fig.classList.add('is-in');
-    window.setTimeout(function () { fig.classList.add('is-done'); }, reducedMotion() ? 0 : 3400);
+  const dialog = id('search-dialog');
+  const search = id('global-search');
+  const results = id('results');
+  let reveal;
+  function indexDocs(doc) {
+    return all('.recipe, .api-item', doc).map(element => {
+      const method = element.matches('.api-item');
+      const title = one(method ? 'summary code' : 'h2', element).textContent.trim();
+      const section = method ? one('summary span', element).textContent : '接入指南';
+      return { anchor: element.id, title, section, text: clean(element.textContent + ' ' + section) };
+    });
   }
-  function showEverything() {
-    reveals.forEach(function (el) { el.classList.add('is-in'); });
-    figs.forEach(function (f) { f.classList.add('is-in', 'is-done'); });
-  }
+  let entries = isDocs ? indexDocs(document) : null;
 
-  if (reducedMotion() || !('IntersectionObserver' in window)) {
-    showEverything();
-  } else {
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var el = entry.target;
-        revealObserver.unobserve(el);
-        if (el.classList.contains('fig')) {
-          // 先让未描线的状态绘出一帧，过渡才会发生
-          window.requestAnimationFrame(function () {
-            window.requestAnimationFrame(function () { playFig(el); });
-          });
-        } else {
-          el.classList.add('is-in');
+  function renderResults() {
+    const words = tokens(search.value);
+    if (!entries) return;
+    const hits = entries.filter(entry => includes(entry.text, words));
+    function score(entry) {
+      const title = clean(entry.title);
+      return words.reduce((n, word) => n + (title.startsWith(word) ? 3 : title.includes(word) ? 2 : 0), 0);
+    }
+    hits.sort((a, b) => score(b) - score(a));
+    id('search-status').textContent = hits.length ? (words.length ? '找到 ' + hits.length + ' 项' : '浏览文档') : '没有匹配的文档';
+    const fragment = document.createDocumentFragment();
+    for (const entry of hits) {
+      const link = document.createElement('a');
+      link.href = (isDocs ? '' : 'docs.html') + '#' + entry.anchor;
+      const label = document.createElement('span');
+      label.textContent = entry.title;
+      const detail = document.createElement('small');
+      detail.textContent = entry.section;
+      link.append(label, detail);
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        dialog.close();
+        if (isDocs) {
+          event.preventDefault();
+          if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+          reveal(link.hash, true);
+          const target = id(entry.anchor);
+          (one('summary', target) || target).focus({ preventScroll: true });
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
-    reveals.concat(figs).forEach(function (el) { revealObserver.observe(el); });
+      fragment.append(link);
+    }
+    results.replaceChildren(fragment);
+    results.scrollTop = 0;
   }
-
-  /* ---------- 三层：滚动到哪一段，图中就点亮哪条轨道 ---------- */
-  var storySvg = document.querySelector('.fig-story .fig-svg');
-  var steps = toArray(document.querySelectorAll('.step[data-step]'));
-
-  function setLayer(layer) {
-    if (storySvg) storySvg.setAttribute('data-active', layer);
-    steps.forEach(function (s) { s.classList.toggle('is-active', s.getAttribute('data-step') === layer); });
-  }
-
-  if (steps.length && 'IntersectionObserver' in window) {
-    var stepObserver = new IntersectionObserver(function (entries) {
-      if (!isWide()) return;
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) setLayer(entry.target.getAttribute('data-step'));
-      });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach(function (s) { stepObserver.observe(s); });
-  }
-  onChange(wideQuery, function () {
-    if (!isWide()) { setLayer('all'); return; }
-    // 回到宽屏时重新观察，让图立即与视口中央的那一段同步
-    if (stepObserver) steps.forEach(function (s) { stepObserver.unobserve(s); stepObserver.observe(s); });
-  });
-
-  // 指针用户可以直接点图里的轨道，跳到对应说明
-  if (storySvg) {
-    storySvg.addEventListener('click', function (e) {
-      var track = e.target.closest('.trk');
-      if (!track) return;
-      var layer = track.getAttribute('data-layer');
-      var step = document.getElementById('step-' + layer);
-      if (isWide()) setLayer(layer);
-      if (step) step.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: isWide() ? 'center' : 'start' });
-    });
-  }
-
-  /* ---------- 层间视差 ---------- */
-  var depthEls = toArray(document.querySelectorAll('[data-depth]'));
-  var ticking = false;
-
-  function resetDepth() { depthEls.forEach(function (el) { el.style.transform = ''; }); }
-  function update() {
-    ticking = false;
-    var vh = window.innerHeight;
-
-    if (topbar) topbar.classList.toggle('is-scrolled', window.scrollY > 4);
-
-    if (reducedMotion()) { resetDepth(); return; }
-    depthEls.forEach(function (el) {
-      // 以没有位移的父元素为参照，避免位移影响测量
-      var host = el.parentElement;
-      if (!host) return;
-      var r = host.getBoundingClientRect();
-      if (r.bottom < -240 || r.top > vh + 240) return;
-      var depth = parseFloat(el.getAttribute('data-depth')) || 0;
-      var y = Math.max(-24, Math.min(24, ((r.top + r.height / 2) - vh / 2) * depth));
-      el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
-    });
-  }
-  function requestUpdate() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(update);
-  }
-  window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', requestUpdate);
-  requestUpdate();
-
-  onChange(motionQuery, function () {
-    if (reducedMotion()) { showEverything(); resetDepth(); }
-    else requestUpdate();
-  });
-
-  /* ---------- 公开接口查找 ---------- */
-  var apiSearch = document.getElementById('api-search');
-  var apiEntries = toArray(document.querySelectorAll('[data-api-entry]'));
-  var apiGroups = toArray(document.querySelectorAll('[data-api-group]'));
-  var apiFilters = document.querySelector('.api-filters');
-  var filterButtons = apiFilters ? toArray(apiFilters.querySelectorAll('[data-api-filter]')) : [];
-  var scope = 'all';
-  var apiCount = document.getElementById('api-count');
-  var apiClear = document.querySelector('.api-clear');
-  var apiEmpty = document.querySelector('.api-empty');
-  function filterApi() {
-    var query = apiSearch.value.trim().toLowerCase();
-    var matches = 0;
-    apiEntries.forEach(function (entry) {
-      var category = entry.closest('[data-api-group]').getAttribute('data-api-group');
-      var match = (scope === 'all' || scope === category) && (!query || entry.textContent.toLowerCase().indexOf(query) !== -1);
-      entry.hidden = !match;
-      if (match) matches++;
-    });
-    apiGroups.forEach(function (group) {
-      group.hidden = !toArray(group.querySelectorAll('[data-api-entry]')).some(function (entry) { return !entry.hidden; });
-    });
-    if (apiCount) apiCount.textContent = query || scope !== 'all' ? matches + ' 个匹配接口' : apiEntries.length + ' 个接口入口 · 展开查看签名与调用条件';
-    if (apiClear) apiClear.hidden = !query;
-    if (apiEmpty) apiEmpty.hidden = matches !== 0;
-  }
-  if (apiSearch) {
-    apiSearch.addEventListener('input', filterApi);
-    if (apiClear) apiClear.addEventListener('click', function () { apiSearch.value = ''; filterApi(); apiSearch.focus(); });
-    filterButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        scope = button.getAttribute('data-api-filter');
-        filterButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
-        filterApi();
-      });
-    });
-    if (filterButtons.length) apiFilters.hidden = false;
-    filterApi();
-  }
-
-  /* ---------- 复制接入示例 ---------- */
-  var copyButton = document.querySelector('[data-copy-code]');
-  var copyFeedback = document.getElementById('copy-feedback');
-  if (copyButton) copyButton.addEventListener('click', function () {
-    var code = document.getElementById(copyButton.getAttribute('data-copy-code'));
-    if (!code || !navigator.clipboard || !navigator.clipboard.writeText) {
-      if (copyFeedback) copyFeedback.textContent = '当前浏览器无法直接复制，请手动选择示例代码。';
+  async function openSearch() {
+    showMenu(false);
+    if (!isDocs && location.protocol === 'file:') {
+      location.href = 'docs.html#search';
       return;
     }
-    navigator.clipboard.writeText(code.textContent).then(function () {
-      copyButton.textContent = '已复制';
-      if (copyFeedback) copyFeedback.textContent = '接入示例已复制到剪贴板。';
-    }).catch(function () {
-      if (copyFeedback) copyFeedback.textContent = '复制未完成，请手动选择示例代码。';
+    search.value = '';
+    dialog.showModal();
+    search.focus();
+    if (!entries) {
+      id('search-status').textContent = '正在读取文档…';
+      try {
+        // Only load the reference on the overview page when search is actually used.
+        const response = await fetch('docs.html');
+        if (!response.ok) throw new Error('Unavailable');
+        const content = new DOMParser().parseFromString(await response.text(), 'text/html');
+        entries = indexDocs(content);
+        if (!entries.length) throw new Error('Empty index');
+      } catch {
+        entries = null;
+        id('search-status').textContent = '暂时无法读取文档';
+        const link = document.createElement('a');
+        link.href = 'docs.html';
+        link.textContent = '打开文档';
+        results.replaceChildren(link);
+        return;
+      }
+    }
+    renderResults();
+  }
+  one('.search-trigger').addEventListener('click', openSearch);
+  one('button', dialog).addEventListener('click', () => dialog.close());
+  search.addEventListener('input', renderResults);
+  dialog.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+      return;
+    }
+    const links = all('a', results);
+    if (event.key === 'Enter' && event.target === search) {
+      event.preventDefault();
+      links[0]?.click();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const index = links.indexOf(document.activeElement);
+      const next = event.key === 'ArrowDown' ? index + 1 : (index < 0 ? links.length - 1 : index - 1);
+      (links[next] || search).focus();
+    }
+  });
+  for (const modal of all('dialog')) {
+    modal.addEventListener('click', event => {
+      if (event.target !== modal) return;
+      const r = modal.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) modal.close();
     });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.isComposing || one('dialog[open]')) return;
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      showMenu(false);
+      menu.focus();
+    }
+    const editing = event.target.matches('input, textarea, select, [contenteditable]');
+    if (!editing && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
+      event.preventDefault();
+      openSearch();
+    }
   });
-
-  /* ---------- 年份 ---------- */
-  toArray(document.querySelectorAll('[data-year]')).forEach(function (el) {
-    el.textContent = String(new Date().getFullYear());
-  });
+  html.classList.add('enhanced');
+  all('.js-only:not(#demo *)').forEach(node => node.classList.remove('js-only'));
+  if (isDocs) {
+    reveal = setupDocs();
+    reveal(location.hash, Boolean(location.hash));
+    if (location.hash === '#search') {
+      history.replaceState(null, '', '#api');
+      openSearch();
+    }
+  } else {
+    // Support bookmarks from the original single-page guide.
+    function legacyDocs() {
+      if (['#api', '#api-directory', '#api-search', '#host-code'].includes(location.hash)) {
+        location.replace('docs.html' + location.hash);
+      }
+    }
+    legacyDocs();
+    window.addEventListener('hashchange', legacyDocs);
+  }
+  scheduleNav();
 })();

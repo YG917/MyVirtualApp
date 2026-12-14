@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>接入指南与 API 参考 · Newshadow</title>
+  <meta name="description" content="Newshadow Android 宿主的 Java 接入示例、ShadowSpace 公开方法和常用类型。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Newshadow · Android 多实例 SDK">
+  <meta property="og:description" content="接入指南与 API 参考。">
+  <meta property="og:image" content="https://yg917.github.io/MyVirtualApp/assets/img/stack.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yg917.github.io/MyVirtualApp/docs.html">
+  <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/docs.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214">
+  <script src="assets/js/main.js?v=20261214" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.7 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10.5 13.5 3-3M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></symbol>
+    <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.18.55-.39v-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.68 7.68 0 0 1 4.01 0c1.52-1.03 2.19-.82 2.19-.82.44 1.1.17 1.92.09 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.17c0 .21.15.46.55.39A8 8 0 0 0 8 0Z"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="36" height="36">Newshadow</a>
+      <nav id="nav" aria-label="页面导航">
+        <a href="index.html">概览</a>
+        <a href="index.html#demo">分身演示</a>
+        <a href="index.html#layers">工作原理</a>
+        <a href="#api" aria-current="location">接入指南</a>
+        <a href="#api-directory">API 参考</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="search-trigger js-only" type="button" aria-label="搜索文档" aria-haspopup="dialog">
+          <svg class="icon"><use href="#search"/></svg><span>搜索文档</span><kbd>/</kbd>
+        </button>
+        <a class="repo-link" href="https://github.com/YG917/Newshadow-Host" aria-label="GitHub 上的 Host 示例">
+          <svg class="icon"><use href="#github"/></svg><span>GitHub</span><svg class="icon"><use href="#up-right"/></svg>
+        </a>
+        <button class="menu-toggle js-only" type="button" aria-controls="nav" aria-label="切换导航" aria-expanded="false"><i></i><i></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <section id="api" class="section guide" aria-labelledby="guide-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Quick start</p>
+            <h1 id="guide-title">接入指南</h1>
+          </div>
+          <a href="https://github.com/YG917/Newshadow-Host" class="text-link">Host 源码 <svg class="icon"><use href="#up-right"/></svg></a>
+        </div>
+        <div class="guide-grid">
+          <div class="steps js-only" role="tablist" aria-label="接入步骤" aria-orientation="vertical">
+            <button role="tab" id="setup-tab" aria-controls="setup" aria-selected="true" type="button">准备工程</button>
+            <button role="tab" id="init-tab" aria-controls="init" aria-selected="false" tabindex="-1" type="button">初始化宿主</button>
+            <button role="tab" id="auth-tab" aria-controls="auth" aria-selected="false" tabindex="-1" type="button">验证授权</button>
+            <button role="tab" id="launch-tab" aria-controls="launch" aria-selected="false" tabindex="-1" type="button">创建与启动</button>
+          </div>
+          <div class="recipes">
+            <div class="recipe" id="setup">
+              <h2>构建 Host</h2>
+              <p>JDK 21 · Android SDK 37 · Build Tools 36.0.0 · Android 9+ · arm64-v8a</p>
+              <div class="editor">
+                <div class="editor-top"><svg class="icon"><use href="#code"/></svg>终端
+                  <div class="platform js-only" role="group" aria-label="命令行平台"><button type="button" aria-pressed="true">Windows</button><button type="button" aria-pressed="false">macOS / Linux</button></div>
+                  <button type="button" class="copy js-only" data-copy="build-code"><svg class="icon"><use href="#copy"/></svg>复制</button>
+                </div>
+                <pre tabindex="0" aria-label="获取并构建公开宿主"><code id="build-code">git clone https://github.com/YG917/Newshadow-Host.git
+cd Newshadow-Host
+
+# 配套 SDK 路径 app/libs/newshadow-release.aar
+./gradlew.bat :app:assembleRelease :app:lintRelease :app:testDebugUnitTest</code></pre>
+              </div>
+              <p class="tip">SDK 单独提供。外部 AAR 可用 <code>-PnewshadowAarPath</code> 指定绝对路径。<noscript>macOS 和 Linux 使用 <code>./gradlew</code>。</noscript></p>
+            </div>
+            <div class="recipe" id="init">
+              <h2>在每个进程中初始化</h2>
+              <p>在清单的 <code>application</code> 中声明 <code>android:name=".HostApp"</code>。已有 Application 可直接合入下面两个方法。</p>
+              <div class="editor">
+                <div class="editor-top"><svg class="icon"><use href="#code"/></svg>HostApp.java<button type="button" class="copy js-only" data-copy="host-code"><svg class="icon"><use href="#copy"/></svg>复制</button></div>
+                <pre tabindex="0" aria-label="Application 接入代码"><code id="host-code" class="java">package newshadow.host;
+
+import android.app.Application;
+import android.content.Context;
+import shadow.space.ShadowSpace;
+
+public final class HostApp extends Application {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        ShadowSpace.attachBaseContext(base);
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ShadowSpace.onCreate();
+    }
+}</code></pre>
+              </div>
+              <a class="text-link" href="#attachBaseContext">查看初始化接口 <svg class="icon"><use href="#arrow"/></svg></a>
+            </div>
+            <div class="recipe" id="auth">
+              <h2>在线授权</h2>
+              <p>Host 用 <code>getActivationStatus()</code> 读取会话，已有授权可直接复用。首次激活通过 <code>activate()</code> 异步提交。</p>
+              <div class="editor">
+                <div class="editor-top"><svg class="icon"><use href="#code"/></svg>Java<span class="file">激活方法</span><button type="button" class="copy js-only" data-copy="auth-code"><svg class="icon"><use href="#copy"/></svg>复制</button></div>
+                <pre tabindex="0" aria-label="提交激活请求的 Java 方法"><code id="auth-code" class="java">import java.util.Arrays;
+import shadow.space.ShadowSpace;
+import shadow.space.api.ActivationCallback;
+
+final class Activation {
+    static void verify(byte[] card, ActivationCallback callback) {
+        try {
+            ShadowSpace.activate(card, callback);
+        } finally {
+            Arrays.fill(card, (byte) 0);
+        }
+    }
+}</code></pre>
+              </div>
+              <p class="tip">激活结果通过后台线程回调。宿主包名和签名需与授权登记一致。</p>
+              <a class="text-link" href="https://github.com/YG917/Newshadow-Host/blob/main/app/src/main/java/newshadow/host/LicenseActivationController.java">查看激活控制器 <svg class="icon"><use href="#up-right"/></svg></a>
+            </div>
+            <div class="recipe" id="launch">
+              <h2>按包名和分身编号启动</h2>
+              <p>包名和非负编号共同标识一个分身。授权就绪后，在宿主 MAIN 进程的工作线程中串行调用。</p>
+              <div class="editor">
+                <div class="editor-top"><svg class="icon"><use href="#code"/></svg>Java<span class="file">启动方法</span><button type="button" class="copy js-only" data-copy="launch-code"><svg class="icon"><use href="#copy"/></svg>复制</button></div>
+                <pre tabindex="0" aria-label="按身份登记并启动分身"><code id="launch-code" class="java">import shadow.space.ShadowSpace;
+import shadow.space.api.CloneId;
+import shadow.space.api.LaunchDecision;
+
+final class Launch {
+    static LaunchDecision open(String pkg, int userId) {
+        CloneId id = new CloneId(pkg, userId);
+        boolean exists = ShadowSpace.getClones().stream()
+                .anyMatch(clone -&gt; id.equals(clone.getId()));
+        if (!exists) ShadowSpace.createClone(pkg, userId);
+        return ShadowSpace.launchCloneWithDecision(pkg, userId);
+    }
+}</code></pre>
+              </div>
+              <a class="text-link" href="#launchCloneWithDecision">区分已提交、排队与拒绝 <svg class="icon"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="api-directory" class="section wrap directory" aria-labelledby="api-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">API reference</p>
+          <h2 id="api-title">API 参考</h2>
+        </div>
+        <p><code>ShadowSpace</code> 的公开方法与常用类型。</p>
+      </div>
+      <div class="api-grid">
+        <div role="group" class="filters js-only" aria-label="筛选接口">
+          <label class="query">
+            <svg class="icon"><use href="#search"/></svg>
+            <input type="search" id="api-search" aria-label="筛选接口" placeholder="搜索方法、类型或用途" autocomplete="off" spellcheck="false">
+          </label>
+          <div role="group" aria-label="接口类别">
+            <button type="button" aria-pressed="true" data-filter="">全部<span>20</span></button>
+            <button type="button" aria-pressed="false" data-filter="宿主接入">宿主接入<span>3</span></button>
+            <button type="button" aria-pressed="false" data-filter="在线授权">在线授权<span>2</span></button>
+            <button type="button" aria-pressed="false" data-filter="分身管理">分身管理<span>8</span></button>
+            <button type="button" aria-pressed="false" data-filter="相关类型">相关类型<span>7</span></button>
+          </div>
+          <p id="api-count" role="status"></p>
+        </div>
+        <div class="api-content">
+          <section class="api-group" data-group="宿主接入" aria-labelledby="group-0">
+            <h3 id="group-0">宿主接入 <small>Application</small></h3>
+            <details class="api-item" id="attachBaseContext" data-api-entry>
+              <summary><code>attachBaseContext()</code><span>连接宿主上下文</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void attachBaseContext(Context base)
+void attachBaseContext(Context base, ClientConfig config)</code></pre>
+                <p>在每个进程的 Application.attachBaseContext 内，紧跟 super 调用。默认从宿主读取包名。</p>
+                <a href="#attachBaseContext" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="onCreate" data-api-entry>
+              <summary><code>onCreate()</code><span>完成应用初始化</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void onCreate()</code></pre>
+                <p>由每个进程的 Application 在 super.onCreate() 之后调用。</p>
+                <a href="#onCreate" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="isInitialized" data-api-entry>
+              <summary><code>isInitialized()</code><span>读取初始化状态</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>boolean isInitialized()</code></pre>
+                <p>返回当前进程的 SDK 初始化状态。</p>
+                <a href="#isInitialized" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+          </section>
+          <section class="api-group" data-group="在线授权" aria-labelledby="group-1">
+            <h3 id="group-1">在线授权 <small>MAIN 进程</small></h3>
+            <details class="api-item" id="getActivationStatus" data-api-entry>
+              <summary><code>getActivationStatus()</code><span>查询当前会话</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>ActivationStatus getActivationStatus()</code></pre>
+                <p>读取当前会话的状态快照。涉及跨进程通信，适合在工作线程执行。</p>
+                <a href="#getActivationStatus" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="activate" data-api-entry>
+              <summary><code>activate()</code><span>提交在线激活</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void activate(byte[] cardBytes, ActivationCallback callback)</code></pre>
+                <p>接收 1 至 64 字节的卡密和后台回调。SDK 复制输入，原数组由调用方清理。</p>
+                <a href="#activate" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+          </section>
+          <section class="api-group" data-group="分身管理" aria-labelledby="group-2">
+            <h3 id="group-2">分身管理 <small>MAIN 进程 · 工作线程</small></h3>
+            <details class="api-item" id="createClone" data-api-entry>
+              <summary><code>createClone()</code><span>按身份登记分身</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>CloneInfo createClone(String packageName)
+CloneInfo createClone(String packageName, int userId)</code></pre>
+                <p>按已安装应用的包名和非负编号创建登记。省略编号时使用 DEFAULT_USER_ID（0）。</p>
+                <a href="#createClone" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="getClones" data-api-entry>
+              <summary><code>getClones()</code><span>读取分身登记列表</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>List&lt;CloneInfo&gt; getClones()</code></pre>
+                <p>返回登记列表。等待退出的分身可能仍在列表中。</p>
+                <a href="#getClones" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="getRunningCloneProcesses" data-api-entry>
+              <summary><code>getRunningCloneProcesses()</code><span>查看分身进程</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>List&lt;CloneProcess&gt; getRunningCloneProcesses()</code></pre>
+                <p>返回进程快照。一个分身可以有多个进程。</p>
+                <a href="#getRunningCloneProcesses" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="launchCloneWithDecision" data-api-entry>
+              <summary><code>launchCloneWithDecision()</code><span>启动并区分三种结果</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>LaunchDecision launchCloneWithDecision(String packageName)
+LaunchDecision launchCloneWithDecision(String packageName, int userId)</code></pre>
+                <p>SUBMITTED 表示已提交，QUEUED 表示维护结束后自动提交，REJECTED 表示拒绝。getReason() 返回具体原因。</p>
+                <a href="#launchCloneWithDecision" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="launchClone" data-api-entry>
+              <summary><code>launchClone()</code><span>只判断是否已提交</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>boolean launchClone(String packageName)
+boolean launchClone(String packageName, int userId)</code></pre>
+                <p>等同于 LaunchDecision.isSubmitted()。排队和拒绝都返回 false。</p>
+                <a href="#launchClone" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="stopClone" data-api-entry>
+              <summary><code>stopClone()</code><span>停止并保留数据</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void stopClone(String packageName)
+void stopClone(String packageName, int userId)</code></pre>
+                <p>异步停止指定分身，保留登记和数据。</p>
+                <a href="#stopClone" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="deleteClone" data-api-entry>
+              <summary><code>deleteClone()</code><span>删除登记并尝试清理数据</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void deleteClone(String packageName)
+void deleteClone(String packageName, int userId)</code></pre>
+                <p>退出后移除登记，尝试清理该分身的内部数据和专属外部数据。清理不可逆，原应用保留。登记移除与文件清理分别完成。</p>
+                <a href="#deleteClone" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+            <details class="api-item" id="requestVirtualUidRemap" data-api-entry>
+              <summary><code>requestVirtualUidRemap()</code><span>申请维护历史分身标识</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>boolean requestVirtualUidRemap(String packageName)
+boolean requestVirtualUidRemap(String packageName, int userId)</code></pre>
+                <p>为历史分身补齐或重新分配冲突的虚拟 UID。无需变更时可返回 false。</p>
+                <a href="#requestVirtualUidRemap" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到接口</a>
+              </div>
+            </details>
+          </section>
+          <section class="api-group" data-group="相关类型" aria-labelledby="group-3">
+            <h3 id="group-3">相关类型 <small>常用成员节选</small></h3>
+            <details class="api-item" id="ClientConfig" data-api-entry>
+              <summary><code>ClientConfig</code><span>宿主配置</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>String getHostPackageName()</code></pre>
+                <p>自定义接入配置。getHostPackageName() 返回宿主包名。</p>
+                <a href="#ClientConfig" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="ActivationCallback" data-api-entry>
+              <summary><code>ActivationCallback</code><span>激活回调</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>void onResult(ActivationStatus status)
+void onFailure(Throwable failure)</code></pre>
+                <p>onResult 返回本次激活结果和会话状态，onFailure 返回调用异常。</p>
+                <a href="#ActivationCallback" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="ActivationStatus" data-api-entry>
+              <summary><code>ActivationStatus</code><span>区分会话与验证结果</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>ActivationStatus.Phase getPhase()
+long getRemainingMillis()
+long getFeatures()
+boolean hasActivationResult()
+int getActivationResultCode()</code></pre>
+                <p>阶段包括 UNACTIVATED、VERIFYING、ACTIVE、RENEWING 和 BLOCKED。仅当 hasActivationResult() 为 true 时可读取本次结果码。</p>
+                <a href="#ActivationStatus" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="CloneId" data-api-entry>
+              <summary><code>CloneId</code><span>分身身份</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>CloneId(String packageName, int userId)
+String getPackageName()
+int getUserId()</code></pre>
+                <p>同一包名下，不同编号代表不同分身。编号为非负整数。</p>
+                <a href="#CloneId" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="CloneInfo" data-api-entry>
+              <summary><code>CloneInfo</code><span>登记信息</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>CloneId getId()
+String getPackageName()
+int getUserId()
+String getApkPath()</code></pre>
+                <p>由 createClone 和 getClones 返回。元数据不可用时，getApkPath() 可能为空。</p>
+                <a href="#CloneInfo" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="CloneProcess" data-api-entry>
+              <summary><code>CloneProcess</code><span>进程信息</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>CloneId getId()
+String getProcessName()
+int getPid()
+int getUid()</code></pre>
+                <p>按 getId() 关联同一分身的多个进程。</p>
+                <a href="#CloneProcess" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+            <details class="api-item" id="LaunchDecision" data-api-entry>
+              <summary><code>LaunchDecision</code><span>启动状态与原因</span><svg class="icon"><use href="#chevron"/></svg></summary>
+              <div class="api-body">
+                <pre><code>CloneId getCloneId()
+LaunchStatus getStatus()
+LaunchReason getReason()
+boolean isSubmitted()
+boolean isQueued()
+boolean isRejected()
+boolean isRetryable()</code></pre>
+                <p>仅 REJECTED 且原因为 STOPPING 时，isRetryable() 返回 true。维护排队由 SDK 自动处理。</p>
+                <a href="#LaunchDecision" class="permalink"><svg class="icon"><use href="#link"/></svg>定位到类型</a>
+              </div>
+            </details>
+          </section>
+          <div class="no-results" hidden><h2>没有匹配的接口</h2><p>可换个关键词，或在全部类别中重新查找。</p><button type="button" class="button small">清除筛选</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer" id="status">
+    <div>
+      <a class="brand" href="index.html"><img src="assets/img/favicon.svg" width="28" height="28" alt="">Newshadow</a>
+      <a href="https://github.com/YG917/Newshadow-Host">Host 示例 <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="https://github.com/YG917/MyVirtualApp">网站源码 <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+    <small>Android 是 Google LLC 的商标。</small>
+  </footer>
+
+  <dialog class="palette" id="search-dialog" aria-label="搜索文档">
+    <div class="search-line">
+      <svg class="icon"><use href="#search"/></svg>
+      <input id="global-search" aria-label="搜索全部文档" type="search" autofocus placeholder="搜索接口或接入步骤" autocomplete="off" spellcheck="false">
+      <button type="button" aria-label="关闭搜索"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+    <p class="search-help"><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开 <kbd>Esc</kbd> 关闭</p>
+  </dialog>
+  <div class="toast" role="status" id="notice"></div>
+</body>
+</html>

@@ -1,610 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Newshadow · Android 多实例 SDK 与宿主接入手册</title>
-  <meta name="description" content="Newshadow 目前正在维护中。了解 Android 应用多实例运行视图、ShadowSpace SDK 的宿主接入、在线激活、分身管理与日志诊断接口。">
-  <meta name="theme-color" content="#f8f7f3">
-  <meta name="color-scheme" content="light">
+  <title>Newshadow · Android 多实例 SDK</title>
+  <meta name="description" content="Newshadow 是 Android 多实例 SDK。同一个应用的多个分身独立保存数据，可以单独启动和停止。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Newshadow · Android 多实例 SDK">
+  <meta property="og:description" content="一个应用，多个空间。">
+  <meta property="og:image" content="https://yg917.github.io/MyVirtualApp/assets/img/stack.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yg917.github.io/MyVirtualApp/">
   <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261119-views">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214">
+  <script src="assets/js/main.js?v=20261214" defer></script>
+  <script src="assets/js/demo.js?v=20261214" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#main">跳到正文</a>
-
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 5.1a1 1 0 0 1 1.5-.9L20 11.1a1 1 0 0 1 0 1.8L7.5 19.8a1 1 0 0 1-1.5-.9Z"/></symbol>
+    <symbol id="work" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 11a24 24 0 0 0 20 0m-10 2v2"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3.2 10A9 9 0 1 1 4 16M3 4v6h6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.7 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4.5 12 5 5L20 6.5"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10.5 13.5 3-3M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></symbol>
+    <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.18.55-.39v-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.68 7.68 0 0 1 4.01 0c1.52-1.03 2.19-.82 2.19-.82.44 1.1.17 1.92.09 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.17c0 .21.15.46.55.39A8 8 0 0 0 8 0Z"/></symbol>
+  </svg>
   <header class="topbar">
-    <div class="wrap topbar-in">
-      <a class="mark" href="#top" aria-label="Newshadow，回到顶部">
-        <svg class="mark-glyph" viewBox="0 0 36 24" width="36" height="24" aria-hidden="true" focusable="false">
-          <circle class="mg-real" cx="12" cy="12" r="8"/>
-          <circle class="mg-view" cx="22" cy="12" r="8"/>
-        </svg>
-        <span class="mark-name">Newshadow</span>
-      </a>
-
-      <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc">目录</button>
-
-      <nav class="toc" id="toc" aria-label="章节">
-        <ol>
-          <li><a href="#what"><span class="toc-no">01</span><span class="toc-label">分身视图</span></a></li>
-          <li><a href="#layers"><span class="toc-no">02</span><span class="toc-label">三层结构</span></a></li>
-          <li><a href="#api"><span class="toc-no">03</span><span class="toc-label">接入手册</span></a></li>
-          <li><a href="#status"><span class="toc-no">04</span><span class="toc-label">维护状态</span></a></li>
-        </ol>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><img src="assets/img/favicon.svg" alt="" width="36" height="36">Newshadow</a>
+      <nav id="nav" aria-label="页面导航">
+        <a href="#top" aria-current="location">概览</a>
+        <a href="#demo">分身演示</a>
+        <a href="#layers">工作原理</a>
+        <a href="docs.html#api">接入指南</a>
+        <a href="docs.html#api-directory" id="api-directory">API 参考</a>
       </nav>
-
-      <a class="state" href="#status"><span class="state-dot" aria-hidden="true"></span><span class="state-text">维护中</span></a>
+      <div class="nav-tools">
+        <button class="search-trigger js-only" type="button" aria-label="搜索文档" aria-haspopup="dialog">
+          <svg class="icon"><use href="#search"/></svg><span>搜索文档</span><kbd>/</kbd>
+        </button>
+        <a class="repo-link" href="https://github.com/YG917/Newshadow-Host" aria-label="GitHub 上的 Host 示例">
+          <svg class="icon"><use href="#github"/></svg><span>GitHub</span><svg class="icon"><use href="#up-right"/></svg>
+        </a>
+        <button class="menu-toggle js-only" type="button" aria-controls="nav" aria-label="切换导航" aria-expanded="false"><i></i><i></i></button>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-
-    <!-- ============ 首屏 ============ -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="wrap hero-spread">
-        <div class="hero-lead">
-          <p class="hero-kicker"><span aria-hidden="true"></span> ANDROID / MULTI-INSTANCE SDK</p>
-          <h1 id="hero-title">同一应用，<br><em>各自的视图。</em></h1>
-          <p class="hero-summary">Newshadow 让同一个 Android 应用在一台设备上运行多个分身。应用看到各自的身份与文件视图，底层仍使用宿主的实际进程与权限。</p>
-          <div class="hero-links">
-            <a class="guide-link" href="#api">从宿主接入开始</a>
-            <a class="source-link" href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer">查看 Host 源码</a>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <div class="product-label"><span aria-hidden="true"></span>Android<sup>™</sup> 多实例 SDK</div>
+          <h1 id="headline">一个应用，<br><span>多个空间。</span></h1>
+          <p>用 Newshadow 为同一款应用创建多个分身。<br>每个分身独立保存数据，可以单独启动和停止。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="docs.html#api" id="api">快速接入 <svg class="icon"><use href="#arrow"/></svg></a>
+            <a class="button secondary" href="#demo"><svg class="icon"><use href="#play"/></svg>体验演示</a>
           </div>
-          <p class="hero-edition">免 root <i>/</i> Java 接入 <i>/</i> SDK AAR 需另备</p>
+          <ul class="specs" aria-label="宿主示例特性">
+            <li>免 Root</li><li>Java 接入</li><li>arm64-v8a</li>
+          </ul>
         </div>
 
-        <div class="view-lab" aria-labelledby="lab-title" role="group">
-          <div class="lab-head">
-            <div><span class="lab-code" lang="en">FIELD NOTES</span><h2 id="lab-title">视图对照台</h2></div>
-            <span class="lab-index" lang="en">A <i>/</i> B</span>
+        <div class="sculpture">
+          <svg viewBox="0 0 660 528" class="blueprint" aria-hidden="true" fill="none">
+            <defs>
+              <pattern id="grid" width="96" height="48" patternUnits="userSpaceOnUse">
+                <path d="m0 0 96 48m0-48L0 48" stroke="#5685ff" opacity=".19" stroke-width=".8"/>
+              </pattern>
+              <radialGradient id="fade"><stop offset=".38" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+              <mask id="grid-mask"><rect width="660" height="528" fill="url(#fade)"/></mask>
+            </defs>
+            <rect width="660" height="528" fill="url(#grid)" mask="url(#grid-mask)"/>
+            <g stroke="#6992ee" stroke-width="1" opacity=".65" stroke-dasharray="3 6">
+              <path d="M28 280 330 129l302 151-302 151zM330 15v487"/>
+              <path d="m106 120 224-111 224 111M106 400 330 512l224-112"/>
+              <path d="M106 120v280m448-280v280"/>
+            </g>
+            <g stroke="#5486ef" opacity=".7" stroke-width="1.3">
+              <path d="M101 120h10m-5-5v10m443 275h10m-5-5v10M23 280h10m-5-5v10m599-5h10m-5-5v10M147 67h8m-4-4v8m331 376h8m-4-4v8"/>
+            </g>
+          </svg>
+          <img class="stack" src="assets/img/stack.webp" width="1254" height="1254" fetchpriority="high" alt="蓝色应用图标下方悬浮着两层玻璃，分别代表两个应用分身">
+          <svg viewBox="0 0 660 528" class="leads" fill="none" aria-hidden="true">
+            <g stroke="#397afa" stroke-width="1.35"><path d="M218 288 138 248H57"/><path d="m441 374 75-37h80"/></g>
+            <g stroke="#fff" stroke-width="2.5" fill="#185aff"><circle cx="218" cy="288" r="5"/><circle cx="441" cy="374" r="5"/></g>
+          </svg>
+          <a class="tag work-tag" href="#demo" data-space="0" aria-label="体验工作空间"><svg class="icon"><use href="#work"/></svg>工作空间</a>
+          <a class="tag home-tag" href="#demo" data-space="1" aria-label="体验生活空间"><svg class="icon"><use href="#home"/></svg>生活空间</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap playground" id="demo" aria-labelledby="demo-title">
+      <span id="what" class="anchor"></span>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Playground</p>
+          <h2 id="demo-title">分身演示</h2>
+        </div>
+        <span class="sim-label">本地模拟</span>
+        <button class="quiet js-only" type="button" id="reset"><svg class="icon"><use href="#refresh"/></svg>重置演示</button>
+      </div>
+      <div class="studio">
+        <div class="sim">
+          <div class="switch js-only" role="group" aria-label="切换示例分身">
+            <button type="button" data-space="0" aria-pressed="true"><svg class="icon"><use href="#work"/></svg>工作空间</button>
+            <button type="button" data-space="1" aria-pressed="false"><svg class="icon"><use href="#home"/></svg>生活空间</button>
           </div>
-          <fieldset class="lab-field">
-            <legend class="sr-only">选择一个示例分身，观察其视图</legend>
-            <input class="lab-radio sr-only" type="radio" name="demo-instance" id="lab-a" value="a" checked>
-            <input class="lab-radio sr-only" type="radio" name="demo-instance" id="lab-b" value="b">
-            <div class="lab-stage" aria-hidden="true">
-              <svg viewBox="0 0 520 252" focusable="false">
-                <defs>
-                  <pattern id="lab-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#68626a" stroke-width=".6" opacity=".42"/></pattern>
-                  <g id="lab-note">
-                    <rect class="sheet" x="0" y="0" width="186" height="116" rx="8" stroke-width="2"/>
-                    <rect class="note-ink" x="16" y="14" width="38" height="12" rx="2"/>
-                    <path class="note-lines" d="M16 44H111M16 57H94M16 81H135M16 94H106M152 17H168M160 10V25" fill="none" stroke-width="2"/>
-                  </g>
-                </defs>
-                <rect width="520" height="252" fill="url(#lab-grid)"/>
-                <g fill="none" stroke="#8f8588" stroke-width="1.2">
-                  <path d="M14 30V15H30M490 15H506V30M14 222V237H30M490 237H506V222" />
-                  <path d="M21 102v34m-5-17h10M494 102v34m-5-17h10" stroke-dasharray="1 4"/>
-                </g>
-                <ellipse cx="261" cy="181" rx="153" ry="49" transform="rotate(-8 261 181)" stroke="#827b83" stroke-width=".7" stroke-dasharray="2 6" fill="none"/>
-                <g stroke="#afa6a6" stroke-width="1">
-                  <path d="m82 164 206-78 156 66-207 82z" fill="#464249"/>
-                  <path d="m82 164 155 70 207-82v8l-207 82L82 172z" fill="#252429"/>
-                  <path d="m237 234 0 8" />
-                </g>
-                <g stroke="#d1c8c6" opacity=".5" fill="none" stroke-dasharray="3 6">
-                  <path d="M103 105v58m179-125v64m-82 41v66m188-104v67"/>
-                </g>
-                <g class="sample-b" data-count="0">
-                  <g transform="matrix(1 -.38 .82 .37 132 143)"><use href="#lab-note"/><g class="paper-stamps"><circle cx="146" cy="57" r="4"/><circle cx="158" cy="57" r="4"/><circle cx="170" cy="57" r="4"/></g></g>
-                </g>
-                <g class="sample-a" data-count="0">
-                  <g transform="matrix(1 -.38 .82 .37 88 106)"><use href="#lab-note"/><g class="paper-stamps"><circle cx="146" cy="57" r="4"/><circle cx="158" cy="57" r="4"/><circle cx="170" cy="57" r="4"/></g></g>
-                </g>
-                <g class="letter-a" fill="none" stroke-width="1.2">
-                  <path d="M81 72h28l22 12"/><circle cx="68" cy="72" r="13"/>
-                  <text x="68" y="78" text-anchor="middle">A</text>
-                </g>
-                <g class="letter-b" fill="none" stroke-width="1.2">
-                  <path d="M441 103h-22l-22 11"/><circle cx="454" cy="103" r="13"/>
-                  <text x="454" y="109" text-anchor="middle">B</text>
-                </g>
-                <g class="host-guide"><path d="M100 204h35l19-9" fill="none" stroke="currentColor"/><text x="49" y="209">HOST</text></g>
-              </svg>
+          <div class="instance">
+            <div class="app-heading">
+              <span class="app-icon"><svg class="icon"><use href="#check"/></svg></span>
+              <h3>待办清单<small id="identity">dev.example.tasks · user 0</small></h3>
+              <span class="state" id="state">运行中</span>
             </div>
-            <div class="lab-controls">
-              <div class="lab-selector">
-                <label for="lab-a"><b>A</b> 工作手记</label>
-                <label for="lab-b"><b>B</b> 日常手记</label>
-              </div>
-              <div class="stamp-area" hidden>
-                <span class="lab-readout" aria-live="polite">此视图 <output id="lab-count">0</output> 枚标记</span>
-                <button type="button" id="lab-stamp">加一枚标记</button>
-              </div>
+            <div id="task-area">
+              <ul id="tasks" aria-label="待办事项"></ul>
+              <form id="new-task" class="js-only">
+                <input type="text" aria-label="新待办" maxlength="40" placeholder="添加一条待办" autocomplete="off" required>
+                <button type="submit" aria-label="添加待办"><svg class="icon"><use href="#plus"/></svg></button>
+              </form>
+              <noscript>工作和生活两个分身各有一份待办清单。</noscript>
             </div>
-          </fieldset>
-          <p class="lab-caption"><span aria-hidden="true">＋</span> 浏览器内的分身示意，不连接设备。<span class="stamp-hint" hidden>切换视图，对照各自的标记。</span></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 01 是什么 ============ -->
-    <section class="sec" id="what" aria-labelledby="h-what">
-      <div class="wrap">
-        <div class="sec-top reveal">
-          <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">01</span></p>
-          <p class="sec-kicker">是什么</p>
-        </div>
-        <h2 class="sec-title reveal" id="h-what">一份安装，多个实例。</h2>
-
-        <div class="what-grid">
-          <ol class="traits">
-            <li class="reveal"><span class="tr-no" aria-hidden="true">01</span><h3>不用 root</h3><p>由 Android 宿主提供运行环境，无须为设备取得 root 权限。</p></li>
-            <li class="reveal"><span class="tr-no" aria-hidden="true">02</span><h3>多个分身</h3><p>同一个应用，在同一台设备上以多个实例运行。</p></li>
-            <li class="reveal"><span class="tr-no" aria-hidden="true">03</span><h3>各自的视图</h3><p>每个分身看到属于自己的运行视图：应用结构、身份参数、文件与进程。</p></li>
-          </ol>
-
-          <figure class="fig fig-inst reveal">
-            <svg class="fig-svg" viewBox="0 0 480 240" role="img" aria-labelledby="fi-t" focusable="false">
-              <title id="fi-t">同一个宿主，展开为三个分身的视图</title>
-              <line class="inst-axis fade" x1="40" y1="110" x2="440" y2="110"/>
-              <g class="inst inst-3"><circle class="inst-ring" cx="370" cy="110" r="52"/><text x="370" y="200" class="fs16" text-anchor="middle">分身 3</text></g>
-              <g class="inst inst-2"><circle class="inst-ring" cx="290" cy="110" r="52"/><text x="290" y="200" class="fs16" text-anchor="middle">分身 2</text></g>
-              <g class="inst inst-1"><circle class="inst-ring" cx="210" cy="110" r="52"/><text x="210" y="200" class="fs16" text-anchor="middle">分身 1</text></g>
-              <g class="inst-host">
-                <circle class="host-disc" cx="110" cy="110" r="52"/>
-                <text x="110" y="200" class="t-strong fs17" text-anchor="middle">宿主</text>
-              </g>
-            </svg>
-            <figcaption>同一个宿主，多套所见。</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 02 三层 ============ -->
-    <section class="sec" id="layers" aria-labelledby="h-layers">
-      <div class="wrap">
-        <div class="sec-top reveal">
-          <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">02</span></p>
-          <p class="sec-kicker">它如何工作</p>
-        </div>
-        <h2 class="sec-title reveal" id="h-layers">分身看到的世界，分三层。</h2>
-        <p class="sec-intro reveal">从应用结构到文件与进程，沿着三条轨道看请求发给谁、结果返回给谁。</p>
-
-        <div class="story">
-          <figure class="fig fig-story">
-            <div class="fig-panel">
-              <svg class="fig-svg" viewBox="0 0 520 776" role="img" aria-labelledby="f2-t f2-d" data-active="all" focusable="false">
-                <title id="f2-t">图 02：三层剖面</title>
-                <desc id="f2-d">自上而下的剖面。顶部是分身。三条轨道向下，依次经过 Java、Binder 与 seccomp/native 三层，分别抵达应用结构、系统服务与内核；每条轨道都有一条向下的调用线和一条向上的返回线。最底层是真实系统。</desc>
-                <defs>
-                  <pattern id="f2-tick" width="8" height="10" patternUnits="userSpaceOnUse" x="14" y="54">
-                    <line x1="0" y1=".5" x2="4" y2=".5" stroke="#0e0f10" stroke-opacity=".3"/>
-                  </pattern>
-                  <pattern id="f2-tick-l" width="8" height="50" patternUnits="userSpaceOnUse" x="14" y="54">
-                    <line x1="0" y1=".5" x2="8" y2=".5" stroke="#0e0f10" stroke-opacity=".6"/>
-                  </pattern>
-                </defs>
-
-                <g class="fade">
-                  <path class="crop" d="M6 20V6H20M500 6H514V20M6 756V770H20M500 770H514V756"/>
-                  <text x="24" y="36" class="t-mono fs15">FIG. 02</text>
-                  <text x="496" y="36" class="fs15" text-anchor="end">剖面 · 三道轨道</text>
-                  <rect x="14" y="54" width="8" height="646" fill="url(#f2-tick)"/>
-                  <rect x="14" y="54" width="8" height="646" fill="url(#f2-tick-l)"/>
-                </g>
-
-                <g class="fade" style="--d:.15s">
-                  <rect class="box box-app" x="40" y="54" width="446" height="70"/>
-                  <text x="263" y="85" class="t-strong fs20" text-anchor="middle">分身（目标应用）</text>
-                  <text x="263" y="110" class="fs16" text-anchor="middle">Java 代码与 native 代码</text>
-                </g>
-
-                <g class="bnd" data-layer="java"><g class="fade" style="--d:.3s">
-                  <line class="bnd-line" x1="40" y1="210" x2="500" y2="210"/>
-                  <text x="40" y="236" class="t-strong fs17">进程内</text>
-                </g></g>
-                <g class="bnd" data-layer="binder"><g class="fade" style="--d:.4s">
-                  <line class="bnd-line" x1="40" y1="390" x2="500" y2="390"/>
-                  <text x="40" y="416" class="t-strong fs17">进程间</text>
-                </g></g>
-                <g class="bnd" data-layer="native"><g class="fade" style="--d:.5s">
-                  <line class="bnd-line" x1="40" y1="570" x2="500" y2="570"/>
-                  <text x="40" y="596" class="t-strong fs17">系统调用</text>
-                </g></g>
-
-                <!-- 轨道 01 · Java -->
-                <g class="trk" data-layer="java">
-                  <line class="out draw" pathLength="1" style="--d:.45s" x1="190" y1="124" x2="190" y2="250"/>
-                  <line class="ret draw" pathLength="1" style="--d:.75s" x1="202" y1="250" x2="202" y2="124"/>
-                  <line class="flow flow-out" x1="190" y1="124" x2="190" y2="250"/>
-                  <line class="flow flow-ret" x1="202" y1="250" x2="202" y2="124"/>
-                  <g class="fade" style="--d:1.4s">
-                    <polygon class="arrow-o" points="186,242 194,242 190,250"/>
-                    <polygon class="arrow-r" points="198,132 206,132 202,124"/>
-                  </g>
-                  <g class="fade" style="--d:.85s">
-                    <g transform="translate(196 210)">
-                      <circle class="spin ring-spin" r="30"/>
-                      <circle class="ring-ticks" r="24"/>
-                      <circle class="ring-core" r="20"/>
-                      <circle class="ring-inner" r="14"/>
-                      <text y="5.5" class="t-mono t-strong fs15" text-anchor="middle">01</text>
-                    </g>
-                    <text x="232" y="202" class="t-mono t-strong fs18">Java</text>
-                    <text x="232" y="230" class="fs17">结构兼容</text>
-                  </g>
-                  <g class="fade" style="--d:1.05s">
-                    <rect class="box" x="140" y="250" width="112" height="60"/>
-                    <text x="196" y="286" class="t-strong fs18" text-anchor="middle">应用结构</text>
-                  </g>
-                </g>
-
-                <!-- 轨道 02 · Binder -->
-                <g class="trk" data-layer="binder">
-                  <line class="out draw" pathLength="1" style="--d:.75s" x1="324" y1="124" x2="324" y2="430"/>
-                  <line class="ret draw" pathLength="1" style="--d:1.05s" x1="336" y1="430" x2="336" y2="124"/>
-                  <line class="flow flow-out" x1="324" y1="124" x2="324" y2="430"/>
-                  <line class="flow flow-ret" x1="336" y1="430" x2="336" y2="124"/>
-                  <g class="fade" style="--d:1.8s">
-                    <polygon class="arrow-o" points="320,422 328,422 324,430"/>
-                    <polygon class="arrow-r" points="332,132 340,132 336,124"/>
-                  </g>
-                  <g class="fade" style="--d:1.15s">
-                    <g transform="translate(330 390)">
-                      <circle class="spin ring-spin" r="30"/>
-                      <circle class="ring-ticks" r="24"/>
-                      <circle class="ring-core" r="20"/>
-                      <circle class="ring-inner" r="14"/>
-                      <text y="5.5" class="t-mono t-strong fs15" text-anchor="middle">02</text>
-                    </g>
-                    <text x="294" y="382" class="t-mono t-strong fs18" text-anchor="end">Binder</text>
-                    <text x="294" y="410" class="fs17" text-anchor="end">身份参数</text>
-                  </g>
-                  <g class="fade" style="--d:1.35s">
-                    <rect class="box" x="258" y="430" width="154" height="60"/>
-                    <text x="335" y="466" class="t-strong fs18" text-anchor="middle">系统服务</text>
-                  </g>
-                </g>
-
-                <!-- 轨道 03 · seccomp/native -->
-                <g class="trk" data-layer="native">
-                  <line class="out draw" pathLength="1" style="--d:1.05s" x1="449" y1="124" x2="449" y2="610"/>
-                  <line class="ret draw" pathLength="1" style="--d:1.35s" x1="461" y1="610" x2="461" y2="124"/>
-                  <line class="flow flow-out" x1="449" y1="124" x2="449" y2="610"/>
-                  <line class="flow flow-ret" x1="461" y1="610" x2="461" y2="124"/>
-                  <g class="fade" style="--d:2.1s">
-                    <polygon class="arrow-o" points="445,602 453,602 449,610"/>
-                    <polygon class="arrow-r" points="457,132 465,132 461,124"/>
-                  </g>
-                  <g class="fade" style="--d:1.45s">
-                    <g transform="translate(455 570)">
-                      <circle class="spin ring-spin" r="30"/>
-                      <circle class="ring-ticks" r="24"/>
-                      <circle class="ring-core" r="20"/>
-                      <circle class="ring-inner" r="14"/>
-                      <text y="5.5" class="t-mono t-strong fs15" text-anchor="middle">03</text>
-                    </g>
-                    <text x="419" y="562" class="t-mono t-strong fs18" text-anchor="end">seccomp/native</text>
-                    <text x="419" y="590" class="fs17" text-anchor="end">文件与进程视图</text>
-                  </g>
-                  <g class="fade" style="--d:1.65s">
-                    <rect class="box" x="318" y="610" width="176" height="60"/>
-                    <text x="406" y="646" class="t-strong fs18" text-anchor="middle">内核</text>
-                  </g>
-                </g>
-
-                <g class="fade" style="--d:1.9s">
-                  <rect class="bed" x="14" y="700" width="492" height="62"/>
-                  <text x="260" y="726" class="t-inv-2 fs15" text-anchor="middle">真实系统</text>
-                  <text x="260" y="749" class="t-inv fs16" text-anchor="middle">宿主的实际进程与权限</text>
-                </g>
-              </svg>
+            <div id="paused" hidden>
+              <p id="paused-note"></p>
+              <label>启动场景<select id="scenario">
+                <option value="normal">正常启动</option><option value="queued">维护中</option><option value="refused">旧进程停止中</option>
+              </select></label>
             </div>
-          </figure>
-
-          <div class="steps">
-            <article class="step" id="step-all" data-step="all" aria-labelledby="st-all">
-              <p class="step-k"><span class="step-no">00</span>总览</p>
-              <h3 id="st-all">三条轨道，由浅到深</h3>
-              <ul class="legend" aria-label="图例">
-                <li><span class="sw sw-out" aria-hidden="true"></span>调用</li>
-                <li><span class="sw sw-ret" aria-hidden="true"></span>分身看到的结果</li>
-                <li><span class="sw sw-node" aria-hidden="true"></span>Newshadow 的一层</li>
-              </ul>
-              <nav class="track-jumps" aria-label="跳至各层说明"><a href="#step-java">Java 层</a><a href="#step-binder">Binder 层</a><a href="#step-native">Native 层</a></nav>
-            </article>
-
-            <article class="step" id="step-java" data-step="java" aria-labelledby="st-java">
-              <p class="step-k"><span class="step-no">01</span>进程内</p>
-              <h3 id="st-java">Java 层<span>结构兼容</span></h3><p class="track-copy">应用读取自己的组件和运行环境时，看到当前分身对应的视图。</p>
-            </article>
-
-            <article class="step" id="step-binder" data-step="binder" aria-labelledby="st-binder">
-              <p class="step-k"><span class="step-no">02</span>进程间</p>
-              <h3 id="st-binder">Binder 层<span>身份参数与返回视图</span></h3><p class="track-copy">应用请求系统服务时，需要区分分身看到的身份与宿主实际拥有的权限。</p>
-            </article>
-
-            <article class="step" id="step-native" data-step="native" aria-labelledby="st-native">
-              <p class="step-k"><span class="step-no">03</span>系统调用</p>
-              <h3 id="st-native">seccomp/native 层<span>文件与进程视图</span></h3><p class="track-copy">文件和进程信息也有对应的分身视图；这不等于新增了内核用户或安全域。</p>
-            </article>
           </div>
+          <div class="actions js-only">
+            <button id="power" type="button" class="button small">停止分身</button>
+            <button id="remove" type="button" class="quiet">删除分身</button>
+          </div>
+        </div>
+        <div class="demo-code editor">
+          <div class="editor-top"><svg class="icon"><use href="#code"/></svg>Java<span class="file">Host.java</span>
+            <button class="copy js-only" type="button" data-copy="demo-code"><svg class="icon"><use href="#copy"/></svg>复制</button>
+          </div>
+          <pre tabindex="0" aria-label="演示对应的 Java 代码"><code id="demo-code">String pkg = "dev.example.tasks";
+int userId = 0;
+
+LaunchDecision decision =
+    ShadowSpace.launchCloneWithDecision(pkg, userId);</code></pre>
+          <div class="response" aria-live="polite" aria-atomic="true">
+            <div><span class="console-key">模拟结果</span><output id="outcome">SUBMITTED</output></div>
+            <p id="meaning">已向系统提交启动请求。</p>
+          </div>
+          <a href="docs.html#launchCloneWithDecision" id="related">查看 API <svg class="icon"><use href="#arrow"/></svg></a>
         </div>
       </div>
     </section>
 
-    <!-- ============ 03 SDK 接口 ============ -->
-    <section class="sec api-section" id="api" aria-labelledby="h-api">
-      <div class="wrap">
-        <div class="sec-top reveal">
-          <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">03</span></p>
-          <p class="sec-kicker">宿主接入 / SDK API</p>
+    <section class="wrap architecture" id="layers" aria-labelledby="layer-title">
+      <div class="layer-intro" id="step-all">
+        <h2 id="layer-title">工作原理</h2>
+        <p>宿主管理进程和系统权限，每个分身有自己的应用视图。</p>
+      </div>
+      <div class="layers">
+        <div id="step-java">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><rect x="3" y="4" width="26" height="24" rx="4"/><path d="M3 11h26M9 7.5h1m4 0h1m-2 8-4 4 4 4m6-8 4 4-4 4"/></svg>
+          <h3>应用环境 <span>Java</span></h3>
+          <p>按分身提供包信息、组件和运行环境。</p>
         </div>
-        <h2 class="sec-title reveal" id="h-api">宿主接入手册。</h2>
-        <p class="api-intro reveal"><code>shadow.space.ShadowSpace</code> 是分身运行时的稳定公开门面，
-          负责宿主接入、在线激活、分身管理与日志诊断。接入代码使用它和 <code>shadow.space.api.*</code> 的公开类型。</p>
-
-        <div class="integration reveal">
-          <div class="integration-copy">
-            <p class="api-eyebrow">从 Application 开始</p>
-            <h3>先接入，<br>再管理分身。</h3>
-            <ol class="integration-steps">
-              <li><span>01</span><div><strong>接入生命周期</strong><p>在 Application 中连接 attachBaseContext 与 onCreate，并在清单指定该 Application。</p></div></li>
-              <li><span>02</span><div><strong>确认授权状态</strong><p>在宿主 MAIN 进程先查询授权。会话仍有效时直接使用；需要激活时再提交请求，确认结果后再启动分身。</p></div></li>
-              <li><span>03</span><div><strong>登记与启动</strong><p>使用 createClone 创建登记，再由 launchClone 提交启动请求。</p></div></li>
-            </ol>
-            <a class="text-link" href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer">查看完整 Host 接入示例 <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="code-panel">
-            <div class="code-top"><span>HostApp.java</span><button type="button" class="copy-code" data-copy-code="host-code">复制代码</button></div>
-            <pre tabindex="0" aria-label="Application 接入 Java 示例"><code id="host-code">import android.app.Application;
-import android.content.Context;
-import shadow.space.ShadowSpace;
-
-public final class HostApp extends Application {
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
-        ShadowSpace.attachBaseContext(base);
-    }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        ShadowSpace.onCreate();
-    }
-}</code></pre>
-            <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite">使用 SDK 公开入口接入每个进程。</p>
-          </div>
+        <div id="step-binder">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><rect x="3" y="4" width="8" height="8" rx="2"/><rect x="21" y="20" width="8" height="8" rx="2"/><path d="M16 8h6q3 0 3 3v4m-18 2v4q0 3 3 3h6m-3-3 3 3-3 3M22 12l3 3 3-3"/></svg>
+          <h3>系统服务 <span>Binder</span></h3>
+          <p>宿主调用系统服务，结果按分身返回。</p>
         </div>
-
-        <div class="api-toolbar" id="api-directory">
-          <div><h3>接口速览</h3><p>按用途浏览，展开接口就能查看签名和调用条件。</p></div>
-          <div class="api-search-box">
-            <label class="sr-only" for="api-search">搜索 SDK 接口</label>
-            <input id="api-search" type="search" placeholder="搜索接口名称或用途" autocomplete="off" spellcheck="false" aria-describedby="api-count">
-            <button class="api-clear" type="button" hidden>清除</button>
-          </div>
+        <div id="step-native">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="layer-icon"><path d="M3 10V7q0-2 2-2h7l3 4h12q2 0 2 2v13q0 3-3 3H6q-3 0-3-3Zm0 4h26m-20 7h6"/></svg>
+          <h3>文件与进程 <span>Native</span></h3>
+          <p>同一个应用的不同分身使用各自的数据目录。</p>
         </div>
-        <div class="api-filters" role="group" aria-label="按用途筛选接口" hidden>
-          <button type="button" data-api-filter="all" aria-pressed="true">全部</button>
-          <button type="button" data-api-filter="host" aria-pressed="false">宿主接入</button>
-          <button type="button" data-api-filter="activation" aria-pressed="false">授权</button>
-          <button type="button" data-api-filter="clones" aria-pressed="false">分身管理</button>
-          <button type="button" data-api-filter="logs" aria-pressed="false">日志与诊断</button>
-        </div>
-        <p class="api-count" id="api-count" role="status" aria-live="polite">24 个接口入口 · 展开查看签名与调用条件</p>
-        <div class="api-grid">
-          <article class="api-group" data-api-group="host">
-            <header class="api-group-top"><span>01</span><div><h3>宿主接入</h3><p>每个进程都接上同一套生命周期。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>attachBaseContext()</code></h4>
-                <p>在 Application.attachBaseContext 中接入运行时，可使用默认宿主包名或自定义公开配置。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void attachBaseContext(Context base)
-void attachBaseContext(Context base, ClientConfig config)</code></pre><p>先调用 super.attachBaseContext(base)，再调用 SDK。所有宿主、SERVER 和分身进程都需要接入。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>onCreate()</code></h4>
-                <p>在 Application.onCreate 中衔接 SDK 生命周期。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void onCreate()</code></pre><p>先执行 super.onCreate()。它与 attachBaseContext 配套使用。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>isInitialized()</code></h4>
-                <p>查询当前物理进程是否已完成运行时初始化。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean isInitialized()</code></pre><p>初始化状态不等于某个目标应用已经完成启动。</p></div></details>
-              </li>
-            </ul>
-          </article>
-          <article class="api-group" data-api-group="activation">
-            <header class="api-group-top"><span>02</span><div><h3>在线激活</h3><p>读取真实授权状态，异步完成激活。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>activate()</code></h4>
-                <p>宿主 MAIN 发起异步在线激活；卡密由接入方提供。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void activate(byte[] cardBytes, ActivationCallback callback)</code></pre><p>SDK 会复制输入；调用方应在提交后擦除原字节数组。回调在后台线程执行，更新界面要切回 UI 线程。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>getActivationStatus()</code></h4>
-                <p>读取本地 SERVER 已提交的授权状态快照。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>ActivationStatus getActivationStatus()</code></pre><p>仅宿主 MAIN 调用。状态包括 UNACTIVATED、VERIFYING、ACTIVE、RENEWING 与 BLOCKED。</p></div></details>
-              </li>
-            </ul>
-          </article>
-          <article class="api-group" data-api-group="clones">
-            <header class="api-group-top"><span>03</span><div><h3>分身管理</h3><p>以包名和虚拟 userId 管理实例。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>createClone()</code></h4>
-                <p>为应用创建分身登记，返回其标识信息。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>CloneInfo createClone(String packageName)
-CloneInfo createClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。省略 userId 时使用 DEFAULT_USER_ID = 0；创建登记和启动应用是两步。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>getClones()</code></h4>
-                <p>读取已有分身登记列表。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>List&lt;CloneInfo&gt; getClones()</code></pre><p>仅宿主 MAIN 调用。列表描述登记状态；待退出的删除请求仍可能暂时出现在列表中。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>getRunningCloneProcesses()</code></h4>
-                <p>读取运行中分身进程的快照。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>List&lt;CloneProcess&gt; getRunningCloneProcesses()</code></pre><p>仅宿主 MAIN 调用。进程存在不代表目标 Application 已经就绪。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>launchClone()</code></h4>
-                <p>请求启动分身的入口 Activity。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean launchClone(String packageName)
-boolean launchClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。返回 true 只表示请求已提交，实际运行情况需要另外确认。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>stopClone()</code></h4>
-                <p>请求停止指定分身，保留登记与实例数据。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void stopClone(String packageName)
-void stopClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。请求提交后应通过实际状态确认进程退出。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>deleteClone()</code></h4>
-                <p>请求停止分身；退出后移除登记并尝试删除该分身的数据，不卸载原应用。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void deleteClone(String packageName)
-void deleteClone(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用。实例仍在退出时，登记可能暂留。SDK 会分别尝试清理该分身的凭据保护存储（CE）、设备保护存储（DE）及专属外部数据。登记消失不代表每个文件都已删除。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>requestVirtualUidRemap()</code></h4>
-                <p>为历史分身补充分配虚拟 UID，或处理预留冲突。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean requestVirtualUidRemap(String packageName)
-boolean requestVirtualUidRemap(String packageName, int userId)</code></pre><p>仅宿主 MAIN 调用；必要时等待实例完整退出。虚拟 UID 不等于独立的 Linux 安全域。</p></div></details>
-              </li>
-            </ul>
-          </article>
-          <article class="api-group" data-api-group="logs">
-            <header class="api-group-top"><span>04</span><div><h3>运行诊断</h3><p>查看快照，并按预算开启诊断。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>getDiagnostics()</code></h4>
-                <p>获取当前进程的 Hook、Binder、seccomp 和 ROM 只读诊断快照。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>RuntimeDiagnostics getDiagnostics()</code></pre><p>需先用 setDiagnosticsEnabled(true) 允许读取快照。快照不能单独证明目标应用已就绪。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>setLogging()</code></h4>
-                <p>同时开关当前进程的普通 SDK 文件日志和 logcat 镜像，默认关闭。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void setLogging(boolean enabled)</code></pre><p>可在 attach 前调用。开启日志不会自动上传；关闭不会删除旧日志或停用崩溃记录。只需一个输出通道时，在初始化后使用 configureDiagnostics()。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>getDiagnosticContext()</code></h4>
-                <p>获取诊断请求所需的构建、会话和物理进程上下文。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>DiagnosticOptions.Context getDiagnosticContext()</code></pre><p>用于创建与当前运行关联的 DiagnosticOptions。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>configureDiagnostics()</code></h4>
-                <p>按类别、持续时间和字节预算启用受限诊断。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void configureDiagnostics(DiagnosticOptions options)</code></pre><p>请求绑定当前构建、会话及进程寿命；最长 15 分钟，最大预算 32 MiB。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>stopDiagnostics()</code></h4>
-                <p>停止当前普通诊断请求。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void stopDiagnostics()</code></pre><p>停止诊断不会清除旧故障证据，也不改变业务授权。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>setDiagnosticsEnabled()</code></h4>
-                <p>决定是否允许通过 getDiagnostics() 读取当前进程的诊断快照。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>void setDiagnosticsEnabled(boolean enabled)</code></pre><p>快照权限与日志采集独立；仅需普通运行日志时，无须开启快照。</p></div></details>
-              </li>
-            </ul>
-          </article>
-          <article class="api-group" data-api-group="logs">
-            <header class="api-group-top"><span>05</span><div><h3>日志支持</h3><p>离线导出证据，显式提交支持日志。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>getLogDirectory()</code></h4>
-                <p>获取当前日志会话目录；会话尚未建立时返回 null。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>File getLogDirectory()</code></pre><p>优先使用宿主的外部应用专属目录，不可用时回退到内部存储。接入方不应硬编码日志路径。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>exportLogs()</code></h4>
-                <p>默认将当前会话的 .txt 日志导出为无密码的普通 ZIP，不需要网络或业务授权。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>File exportLogs(File destination) throws IOException
-File exportLogs(File destination, LogExportOptions options) throws IOException</code></pre><p>在已初始化的宿主 MAIN 进程的后台线程调用。目标应位于日志目录外，父目录须已存在；不会覆盖已有文件。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>uploadLogs()</code></h4>
-                <p>显式发起后，SDK 才会在后台打包日志并上传；默认通过 HTTPS 提交到内置支持服务。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>LogUploadTask uploadLogs(LogUploadCallback callback)
-LogUploadTask uploadLogs(LogUploadOptions options, LogUploadCallback callback)</code></pre><p>仅已初始化的宿主 MAIN 调用；回调在后台线程。可通过任务 cancel() 取消、isDone() 查询完成，源日志保留。</p></div></details>
-              </li>
-            </ul>
-          </article>
-          <article class="api-group" data-api-group="host">
-            <header class="api-group-top"><span>06</span><div><h3>接入配置</h3><p>通过公开 ClientConfig 定制宿主。</p></div></header>
-            <ul>
-              <li class="api-method" data-api-entry>
-                <h4><code>getHostPackageName()</code></h4>
-                <p>提供宿主的实际包名。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>String ClientConfig.getHostPackageName()</code></pre><p>默认接入会自动读取宿主包名。自定义配置返回的值必须与首次 attach 的 ApplicationInfo.packageName 一致。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>getBinderSchemaMode()</code></h4>
-                <p>显式选择 Binder 兼容配置，默认 STRICT。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>BinderSchemaMode ClientConfig.getBinderSchemaMode()</code></pre><p>演示 Host 使用 COMPATIBILITY；选择应基于实际测试，不能外推所有系统和应用。</p></div></details>
-              </li>
-              <li class="api-method" data-api-entry>
-                <h4><code>isDisableFlagSecure()</code></h4>
-                <p>为特定标准窗口请求提供可选配置，默认关闭。</p>
-                <details><summary>签名与调用条件</summary><div class="api-detail"><pre><code>boolean ClientConfig.isDisableFlagSecure()</code></pre><p>不能将该选项理解为所有窗口或受保护内容的通用截图支持。</p></div></details>
-              </li>
-            </ul>
-          </article>
-        </div>
-        <p class="api-empty" hidden>此条件下没有匹配的接口。可切换到“全部”，或清除搜索词。</p>
-        <div class="api-boundaries">
-          <div><span>01</span><h3>MAIN 是进程角色</h3><p>宿主 MAIN 主进程与 Android UI 主线程是两回事。分身管理、激活与日志导出／上传在 MAIN 调用；耗时任务安排在后台。</p></div>
-          <div><span>02</span><h3>提交之后，仍需确认</h3><p>启动返回 true 只说明请求已提交。进程列表和诊断快照，也不代表目标 Application 已经就绪。</p></div>
-          <div><span>03</span><h3>停止还是删除？</h3><p>想保留登记与数据，选停止。删除还会尝试清理这个分身的数据；请先确认目标包名和虚拟用户。</p></div>
-        </div>
-        <details class="api-legacy">
-          <summary>旧宿主升级时，要改哪些调用？</summary>
-          <p>旧版双参数日志开关已移除。原先同时开关文件和 logcat 的调用改用 <code>setLogging(boolean)</code>；只需一个通道时使用诊断选项。</p>
-          <p>移除旧宿主对 <code>setGuestReadyCallback()</code> 和 <code>requestAndroidIdMigration()</code> 的调用，再用配套 AAR 重新编译宿主及引用旧接口的库。SDK 不再提供自有 SO 的补丁选择接口；有需要时由宿主自行管理。</p>
-        </details>
       </div>
     </section>
 
-    <!-- ============ 04 状态 ============ -->
-    <section class="sec sec-ink" id="status" aria-labelledby="h-status">
-      <div class="wrap">
-        <div class="sec-top reveal">
-          <p class="sec-index" aria-hidden="true"><span data-depth="-0.05">04</span></p>
-          <p class="sec-kicker">持续维护</p>
-        </div>
-        <h2 class="statement reveal" id="h-status">
-          <span class="st-line">Newshadow</span>
-          <span class="st-line st-line-2"><span class="t-real">目前正在维护中。</span><span class="t-ghost" aria-hidden="true">目前正在维护中。</span></span>
-        </h2>
-
-        <div class="status-copy reveal">
-          <p>Newshadow 持续维护中，重点放在应用兼容性、运行稳定性、宿主接入与故障诊断。
-            设备、系统与应用版本的兼容情况需要实际验证。</p>
-          <div class="status-links">
-            <a href="https://github.com/YG917/Newshadow-Host" target="_blank" rel="noopener noreferrer"><span>接入示例</span><strong>Newshadow Host <span aria-hidden="true">↗</span></strong><p>Java 宿主源码与接入说明，SDK AAR 需自行提供。</p></a>
-            <a href="https://github.com/YG917/MyVirtualApp" target="_blank" rel="noopener noreferrer"><span>网站源码</span><strong>MyVirtualApp <span aria-hidden="true">↗</span></strong><p>这个介绍页的静态源码，持续与公开接口说明同步。</p></a>
-          </div>
-        </div>
-        <p class="back-links reveal">
-          <a href="#api">查阅 SDK 接口</a>
-          <a href="#top">回到顶部</a>
-        </p>
-      </div>
-    </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap foot-in">
-      <p class="foot-mark">
-        <svg viewBox="0 0 36 24" width="30" height="20" aria-hidden="true" focusable="false">
-          <circle class="mg-real" cx="12" cy="12" r="8"/>
-          <circle class="mg-view" cx="22" cy="12" r="8"/>
-        </svg>
-        Newshadow
-      </p>
-      <p class="foot-copy">© <span data-year>2026</span> Newshadow</p>
+  <footer class="wrap footer" id="status">
+    <div>
+      <a class="brand" href="#top"><img src="assets/img/favicon.svg" width="28" height="28" alt="">Newshadow</a>
+      <a href="https://github.com/YG917/Newshadow-Host">Host 示例 <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="https://github.com/YG917/MyVirtualApp">网站源码 <svg class="icon"><use href="#up-right"/></svg></a>
+      <a href="#top">回到顶部 ↑</a>
     </div>
+    <small>Android 是 Google LLC 的商标。<a href="https://developer.android.com/distribute/marketing-tools/brand-guidelines#android_robot">Android 机器人</a>改编自 Google 创作及分享的作品，依据<a href="https://creativecommons.org/licenses/by/3.0/">知识共享署名 3.0 许可</a>使用。</small>
   </footer>
 
-  <script src="assets/js/main.js?v=20261119-views" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <dialog class="palette" id="search-dialog" aria-label="搜索文档">
+    <div class="search-line">
+      <svg class="icon"><use href="#search"/></svg>
+      <input id="global-search" aria-label="搜索全部文档" type="search" autofocus placeholder="搜索接口或接入步骤" autocomplete="off" spellcheck="false">
+      <button type="button" aria-label="关闭搜索"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+    <p class="search-help"><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开 <kbd>Esc</kbd> 关闭</p>
+  </dialog>
+  <div class="toast" role="status" id="notice"></div>
 </body>
 </html>
