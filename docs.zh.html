@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>接入文档 · Newshadow</title>
+  <meta name="description" content="Newshadow 宿主的构建、初始化、授权和分身管理，以及 ShadowSpace 公开接口。">
+  <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/docs.zh.html">
+  <link rel="alternate" hreflang="en" href="https://yg917.github.io/MyVirtualApp/docs.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://yg917.github.io/MyVirtualApp/docs.zh.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214c">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="./">Newshadow</a>
+      <nav aria-label="站点导航">
+        <a href="./">介绍</a>
+        <a href="docs.zh.html" aria-current="page">接入</a>
+        <a href="#reference">API</a>
+        <a href="https://github.com/YG917/Newshadow-Host">GitHub</a>
+        <a class="lang" href="docs.html" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <h1>接入文档</h1>
+
+    <nav class="toc" aria-label="目录">
+      <ol>
+        <li><a href="#setup">构建宿主</a></li>
+        <li><a href="#init">初始化</a></li>
+        <li><a href="#auth">在线授权</a></li>
+        <li><a href="#launch">创建与启动分身</a></li>
+        <li><a href="#reference">API 参考</a>
+          <ol>
+            <li><a href="#group-0">宿主接入</a></li>
+            <li><a href="#group-1">在线授权</a></li>
+            <li><a href="#group-2">分身管理</a></li>
+            <li><a href="#group-3">相关类型</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+
+    <section id="api">
+      <h2 id="setup">构建宿主</h2>
+      <p>环境：JDK 21、Android SDK 37、Build Tools 36.0.0。运行要求 Android 9 及以上，arm64-v8a。</p>
+      <p>SDK 单独提供。把 <code>newshadow-release.aar</code> 放到 <code>app/libs/</code>，或用 <code>-PnewshadowAarPath</code> 指定绝对路径。</p>
+      <pre><code id="build-code">git clone https://github.com/YG917/Newshadow-Host.git
+cd Newshadow-Host
+
+# Windows
+./gradlew.bat :app:assembleRelease :app:lintRelease :app:testDebugUnitTest
+
+# macOS / Linux
+./gradlew :app:assembleRelease :app:lintRelease :app:testDebugUnitTest</code></pre>
+
+      <h2 id="init">初始化</h2>
+      <p>在清单的 <code>application</code> 中声明 <code>android:name=".HostApp"</code>。已有 Application 的，把下面两处调用合入即可。每个进程都要初始化。</p>
+      <pre><code id="host-code">package newshadow.host;
+
+import android.app.Application;
+import android.content.Context;
+import shadow.space.ShadowSpace;
+
+public final class HostApp extends Application {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        ShadowSpace.attachBaseContext(base);
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ShadowSpace.onCreate();
+    }
+}</code></pre>
+
+      <h2 id="auth">在线授权</h2>
+      <p>用 <code>getActivationStatus()</code> 读取当前会话，已有授权会直接复用。首次激活调用 <code>activate()</code>，结果在后台线程回调。宿主包名和签名需要与授权登记一致。</p>
+      <pre><code id="auth-code">import java.util.Arrays;
+import shadow.space.ShadowSpace;
+import shadow.space.api.ActivationCallback;
+
+final class Activation {
+    static void verify(byte[] card, ActivationCallback callback) {
+        try {
+            ShadowSpace.activate(card, callback);
+        } finally {
+            Arrays.fill(card, (byte) 0);
+        }
+    }
+}</code></pre>
+      <p>完整流程见 Host 示例中的 <a href="https://github.com/YG917/Newshadow-Host/blob/main/app/src/main/java/newshadow/host/LicenseActivationController.java">LicenseActivationController</a>。</p>
+
+      <h2 id="launch">创建与启动分身</h2>
+      <p>包名和非负编号共同标识一个分身。授权就绪后，在宿主主进程的工作线程中串行调用。</p>
+      <pre><code id="launch-code">import shadow.space.ShadowSpace;
+import shadow.space.api.CloneId;
+import shadow.space.api.LaunchDecision;
+
+final class Launch {
+    static LaunchDecision open(String pkg, int userId) {
+        CloneId id = new CloneId(pkg, userId);
+        boolean exists = ShadowSpace.getClones().stream()
+                .anyMatch(clone -&gt; id.equals(clone.getId()));
+        if (!exists) ShadowSpace.createClone(pkg, userId);
+        return ShadowSpace.launchCloneWithDecision(pkg, userId);
+    }
+}</code></pre>
+      <p>返回值的含义见 <a href="#launchCloneWithDecision"><code>launchCloneWithDecision()</code></a>。</p>
+    </section>
+
+    <section id="api-directory">
+      <h2 id="reference">API 参考</h2>
+      <p><code>shadow.space.ShadowSpace</code> 的公开方法和常用类型。</p>
+
+      <h3 id="group-0">宿主接入</h3>
+
+      <h4 id="attachBaseContext"><code>attachBaseContext</code></h4>
+      <pre><code>void attachBaseContext(Context base)
+void attachBaseContext(Context base, ClientConfig config)</code></pre>
+      <p>在每个进程的 <code>Application.attachBaseContext</code> 中、<code>super</code> 调用之后执行。默认从宿主读取包名。</p>
+
+      <h4 id="onCreate"><code>onCreate</code></h4>
+      <pre><code>void onCreate()</code></pre>
+      <p>在每个进程的 <code>Application.onCreate</code> 中、<code>super.onCreate()</code> 之后执行。</p>
+
+      <h4 id="isInitialized"><code>isInitialized</code></h4>
+      <pre><code>boolean isInitialized()</code></pre>
+      <p>返回当前进程的 SDK 是否已初始化。</p>
+
+      <h3 id="group-1">在线授权</h3>
+      <p class="note">在主进程调用。</p>
+
+      <h4 id="getActivationStatus"><code>getActivationStatus</code></h4>
+      <pre><code>ActivationStatus getActivationStatus()</code></pre>
+      <p>读取当前会话的状态快照。涉及跨进程通信，建议在工作线程执行。</p>
+
+      <h4 id="activate"><code>activate</code></h4>
+      <pre><code>void activate(byte[] cardBytes, ActivationCallback callback)</code></pre>
+      <p>提交 1 至 64 字节的卡密，结果通过回调返回。SDK 会复制输入，原数组由调用方清理。</p>
+
+      <h3 id="group-2">分身管理</h3>
+      <p class="note">在主进程的工作线程调用。</p>
+
+      <h4 id="createClone"><code>createClone</code></h4>
+      <pre><code>CloneInfo createClone(String packageName)
+CloneInfo createClone(String packageName, int userId)</code></pre>
+      <p>按已安装应用的包名和非负编号登记分身。省略编号时使用 <code>DEFAULT_USER_ID</code>（0）。</p>
+
+      <h4 id="getClones"><code>getClones</code></h4>
+      <pre><code>List&lt;CloneInfo&gt; getClones()</code></pre>
+      <p>返回登记列表。正在退出的分身可能仍在列表中。</p>
+
+      <h4 id="getRunningCloneProcesses"><code>getRunningCloneProcesses</code></h4>
+      <pre><code>List&lt;CloneProcess&gt; getRunningCloneProcesses()</code></pre>
+      <p>返回分身进程快照。一个分身可以有多个进程。</p>
+
+      <h4 id="launchCloneWithDecision"><code>launchCloneWithDecision</code></h4>
+      <pre><code>LaunchDecision launchCloneWithDecision(String packageName)
+LaunchDecision launchCloneWithDecision(String packageName, int userId)</code></pre>
+      <p>启动分身并返回结果：<code>SUBMITTED</code> 表示已提交；<code>QUEUED</code> 表示正在维护，结束后自动提交；<code>REJECTED</code> 表示拒绝，原因由 <code>getReason()</code> 返回。</p>
+
+      <h4 id="launchClone"><code>launchClone</code></h4>
+      <pre><code>boolean launchClone(String packageName)
+boolean launchClone(String packageName, int userId)</code></pre>
+      <p>等同于 <code>launchCloneWithDecision(...).isSubmitted()</code>。排队和拒绝都返回 <code>false</code>。</p>
+
+      <h4 id="stopClone"><code>stopClone</code></h4>
+      <pre><code>void stopClone(String packageName)
+void stopClone(String packageName, int userId)</code></pre>
+      <p>异步停止分身，保留登记和数据。</p>
+
+      <h4 id="deleteClone"><code>deleteClone</code></h4>
+      <pre><code>void deleteClone(String packageName)
+void deleteClone(String packageName, int userId)</code></pre>
+      <p>分身退出后移除登记，并尝试清理它的内部数据和专属外部数据。清理不可恢复，原应用不受影响。</p>
+
+      <h4 id="requestVirtualUidRemap"><code>requestVirtualUidRemap</code></h4>
+      <pre><code>boolean requestVirtualUidRemap(String packageName)
+boolean requestVirtualUidRemap(String packageName, int userId)</code></pre>
+      <p>为历史分身补齐或重新分配冲突的虚拟 UID。无需变更时返回 <code>false</code>。</p>
+
+      <h3 id="group-3">相关类型</h3>
+      <p class="note">只列出常用成员。</p>
+
+      <h4 id="ClientConfig"><code>ClientConfig</code></h4>
+      <pre><code>String getHostPackageName()</code></pre>
+      <p>自定义接入配置，<code>getHostPackageName()</code> 返回宿主包名。</p>
+
+      <h4 id="ActivationCallback"><code>ActivationCallback</code></h4>
+      <pre><code>void onResult(ActivationStatus status)
+void onFailure(Throwable failure)</code></pre>
+      <p><code>onResult</code> 返回本次激活结果和会话状态，<code>onFailure</code> 返回调用异常。</p>
+
+      <h4 id="ActivationStatus"><code>ActivationStatus</code></h4>
+      <pre><code>ActivationStatus.Phase getPhase()
+long getRemainingMillis()
+long getFeatures()
+boolean hasActivationResult()
+int getActivationResultCode()</code></pre>
+      <p>阶段包括 <code>UNACTIVATED</code>、<code>VERIFYING</code>、<code>ACTIVE</code>、<code>RENEWING</code> 和 <code>BLOCKED</code>。<code>hasActivationResult()</code> 为 <code>true</code> 时才能读取结果码。</p>
+
+      <h4 id="CloneId"><code>CloneId</code></h4>
+      <pre><code>CloneId(String packageName, int userId)
+String getPackageName()
+int getUserId()</code></pre>
+      <p>同一包名下，不同编号代表不同分身。编号为非负整数。</p>
+
+      <h4 id="CloneInfo"><code>CloneInfo</code></h4>
+      <pre><code>CloneId getId()
+String getPackageName()
+int getUserId()
+String getApkPath()</code></pre>
+      <p>由 <code>createClone</code> 和 <code>getClones</code> 返回。元数据不可用时 <code>getApkPath()</code> 可能为空。</p>
+
+      <h4 id="CloneProcess"><code>CloneProcess</code></h4>
+      <pre><code>CloneId getId()
+String getProcessName()
+int getPid()
+int getUid()</code></pre>
+      <p>用 <code>getId()</code> 关联同一分身的多个进程。</p>
+
+      <h4 id="LaunchDecision"><code>LaunchDecision</code></h4>
+      <pre><code>CloneId getCloneId()
+LaunchStatus getStatus()
+LaunchReason getReason()
+boolean isSubmitted()
+boolean isQueued()
+boolean isRejected()
+boolean isRetryable()</code></pre>
+      <p>只有 <code>REJECTED</code> 且原因为 <code>STOPPING</code> 时，<code>isRetryable()</code> 返回 <code>true</code>。维护排队由 SDK 自动处理。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="status">
+    <div class="wrap">
+      <a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> ·
+      <a href="https://github.com/YG917/MyVirtualApp">网站源码</a>
+    </div>
+  </footer>
+  <script>
+    document.querySelector('.lang').addEventListener('click', e => { e.currentTarget.hash = location.hash; });
+  </script>
+</body>
+</html>

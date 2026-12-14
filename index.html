@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Newshadow · Android 多实例 SDK</title>
-  <meta name="description" content="Newshadow 是 Android 多实例 SDK。同一个应用可以运行多个分身，各自保存数据，单独启动和停止。">
+  <title>Newshadow · Multi-instance SDK for Android</title>
+  <meta name="description" content="Newshadow runs multiple instances of the same Android app on one device. Each instance keeps its own data and can be started and stopped on its own.">
   <link rel="canonical" href="https://yg917.github.io/MyVirtualApp/">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261214b">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261214c">
   <script>
     if (['#api', '#api-directory', '#api-search', '#host-code'].includes(location.hash)) {
       location.replace('docs.html' + location.hash);
@@ -18,9 +18,9 @@
   <header class="site-header">
     <div class="wrap">
       <a class="site-name" href="./">Newshadow</a>
-      <nav aria-label="站点导航">
-        <a href="./" aria-current="page">介绍</a>
-        <a href="docs.html">接入</a>
+      <nav aria-label="Site">
+        <a href="./" aria-current="page">Home</a>
+        <a href="docs.html">Docs</a>
         <a href="docs.html#reference">API</a>
         <a href="https://github.com/YG917/Newshadow-Host">GitHub</a>
       </nav>
@@ -29,44 +29,44 @@
 
   <main class="wrap" id="main">
     <h1>Newshadow</h1>
-    <p class="lead">Android 多实例 SDK。</p>
+    <p class="lead">Multi-instance SDK for Android.</p>
 
-    <p id="what">Newshadow 可以让同一个 Android 应用在一台设备上运行多个分身。每个分身有独立的数据目录，可以单独启动、停止和删除，不需要 root。</p>
+    <p id="what">Newshadow runs multiple instances of the same Android app on one device. Each instance, or clone, has its own data directory and can be started, stopped and deleted independently. No root required.</p>
 
-    <h2 id="features">特性</h2>
+    <h2 id="features">Features</h2>
     <ul>
-      <li>免 root，宿主以普通应用安装</li>
-      <li>以包名加编号标识分身，同一应用可创建多个</li>
-      <li>每个分身的数据分开保存，删除分身不影响原应用</li>
-      <li>启动结果区分已提交、维护中排队和被拒绝</li>
-      <li>Java API 接入，Android 9 及以上，arm64-v8a</li>
+      <li>No root. The host installs as a regular app.</li>
+      <li>Clones are identified by package name and user ID, so one app can have several.</li>
+      <li>Each clone stores its data separately. Deleting a clone leaves the original app untouched.</li>
+      <li>Launch results tell apart submitted, queued during maintenance, and rejected.</li>
+      <li>Java API. Android 9 and later, arm64-v8a.</li>
     </ul>
 
-    <h2 id="layers">工作原理</h2>
-    <p>宿主负责进程和系统权限，SDK 在三个层面为每个分身提供独立的运行视图：</p>
+    <h2 id="layers">How it works</h2>
+    <p>The host owns the processes and system permissions. The SDK gives each clone its own runtime view at three levels:</p>
     <dl>
       <dt>Java</dt>
-      <dd>按分身提供包信息、组件和运行环境。</dd>
+      <dd>Package info, components and runtime environment are provided per clone.</dd>
       <dt>Binder</dt>
-      <dd>宿主调用系统服务，结果按分身返回。</dd>
+      <dd>The host calls system services, and results are returned per clone.</dd>
       <dt>Native</dt>
-      <dd>同一应用的不同分身使用各自的数据目录。</dd>
+      <dd>Clones of the same app use separate data directories.</dd>
     </dl>
 
-    <h2 id="example">示例</h2>
-    <p><a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> 是一个完整的宿主示例，用 Java 和 Android 原生控件编写，包含应用选择、分身列表、启动、停止和删除。</p>
+    <h2 id="example">Example</h2>
+    <p><a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> is a complete host app written in Java with native Android views. It covers picking apps, listing clones, and launching, stopping and deleting them.</p>
 
     <pre><code>ShadowSpace.createClone("com.example.app", 1);
 LaunchDecision decision =
     ShadowSpace.launchCloneWithDecision("com.example.app", 1);</code></pre>
 
-    <p>SDK 以 AAR 形式单独提供。构建方法、初始化代码和全部接口见<a href="docs.html">接入文档</a>。</p>
+    <p>The SDK is distributed separately as an AAR. Build steps, initialization and the full API are in the <a href="docs.html">docs</a>.</p>
   </main>
 
   <footer class="site-footer" id="status">
     <div class="wrap">
       <a href="https://github.com/YG917/Newshadow-Host">Newshadow-Host</a> ·
-      <a href="https://github.com/YG917/MyVirtualApp">网站源码</a>
+      <a href="https://github.com/YG917/MyVirtualApp">Site source</a>
     </div>
   </footer>
 </body>
